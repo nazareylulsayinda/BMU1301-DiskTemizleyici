@@ -19,7 +19,7 @@ SABLON, CIKTI = sys.argv[1], sys.argv[2]
 KOK = os.path.dirname(os.path.abspath(__file__))
 OLC = os.path.join(KOK, '..', 'Olcumler')
 GORSEL = os.path.join(KOK, 'gorseller')
-DEPO = os.environ.get('DEPO_URL', '[GitHub bağlantısı — depo açılınca eklenecek]')
+DEPO = os.environ.get('DEPO_URL', 'https://github.com/nazareylulsayinda/BMU1301-DiskTemizleyici')
 
 # ============================================================ ölçümleri oku
 def oku(desen):
@@ -276,6 +276,13 @@ yeni_p(o, 'Beyaz liste yalnız katalogdaki klasörleri ve desenleri içerir (%TE
           'hemen önce dosya yeniden denetlenir (var mı, boyutu/tarihi değişti mi, yolda reparse point var mı, kilitli mi). Son 24 '
           'saatte değişen dosyalar işaretsiz gelir; kuru çalıştırma modu vardır. Onay metni: "X dosya, Y MB Geri Dönüşüm '
           'Kutusu\'na taşınacak. Onaylıyor musunuz?" (varsayılan düğme Vazgeç).')
+yeni_p(o, 'Arayüzün başlık çubuğunda iki çalışma modu vardır. **Demo** modunda yalnız programın kendi ürettiği deneme '
+          'dosyalarının bulunduğu %TEMP%\\DiskTemizleyici_Demo taranır; ekranda kullanıcı adı ve kullanıcı klasörü '
+          '"%TEMP%", "%USERPROFILE%" biçiminde gizlenir (yalnız görüntü; işlemler gerçek yollarla yapılır). **Bu bilgisayar** '
+          'modunda gerçek kategoriler taranır ve tarama sonrası **hiçbir dosya işaretli gelmez**: taşınacak dosyayı kullanıcı '
+          'kendisi seçer. İki mod aynı tarama, ön denetim ve taşıma kodunu çalıştırır; fark yalnız taranan klasör ve '
+          'varsayılan seçimdir. Böylece aracın gerçek bilgisayarda çalıştığı salt okuma ile gösterilir, dosya değiştiren '
+          'işlemler ise deneme dosyalarıyla yapılır.')
 baslik2(o, '2.4 Çalışma ortamı')
 yeni_p(o, 'Kendi bilgisayarım (sanal makine yok): Intel Core i7-12650H, 15,7 GB RAM, Micron 3400 NVMe SSD, Windows 11 Home '
           '10.0.26300, NTFS (küme 4.096 B). Program standart kullanıcı token\'ıyla (Medium bütünlük, TokenElevationTypeLimited) '
@@ -290,7 +297,10 @@ yeni_p(o, 'C# / .NET 8 (WinForms, x64), Win32 için P/Invoke, kabuk için COM; t
           'çalışır, CancellationToken ile iptal edilebilir. Kutuya taşıma IFileOperation ile, FOFX_RECYCLEONDELETE | '
           'FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI | **FOF_WANTNUKEWARNING** bayraklarıyla yapılır; son '
           'bayrak, kutuya sığmayan dosyanın sessizce kalıcı silinmesini önler. Dosya başına sonuç '
-          'IFileOperationProgressSink.PostDeleteItem ile alınır; başarısızlıkta SHFileOperationW yedeği vardır.')
+          'IFileOperationProgressSink.PostDeleteItem ile alınır; başarısızlıkta SHFileOperationW yedeği vardır. '
+          'Arayüz sol menülü yedi sayfadan oluşur (Genel bakış, Temizlik, Kilitli dosyalar, Yeniden başlatma kuyruğu, Alan '
+          'analizi, Ölçümler, Hakkında); açık ve karanlık tema arasında geçilebilir, seçilen tema ve mod '
+          '%LOCALAPPDATA%\\DiskTemizleyici\\ayarlar.txt dosyasında saklanır.')
 baslik2(o, '3.2 Bükümler: kilitli dosya, tutan process, yeniden başlatmada silme (B1–B3)')
 yeni_p(o, '**B1.** Silmeden önce dosya, silmenin isteyeceği hakla açılmaya çalışılır (Kod 1). GENERIC_READ + paylaşım 0 '
           'yöntemi, silmeye izin vererek açılmış dosyaları da yanlışlıkla "kilitli" sayacağı için kullanılmadı. Kilitli dosyayı '
@@ -426,8 +436,9 @@ yeni_p(o, f'KilitTutucu dosyayı FileShare.None ile açtıktan sonra: sonda **ha
           f'yalnız Administrators ve SYSTEM\'e yazma izni verir; Medium bütünlüklü token bu denetimi geçemez. Kuyrukta önceden '
           f'bulunan {KUYRUK} girdi (Edge, Chrome, Copilot, OneDrive güncellemeleri) yalnız listelendi; deneme öncesi ve sonrası '
           'sayı aynı kaldı.')
-resim(o, os.path.join(GORSEL, 'ekran_kilitli.png'), 12.5)
-alt_yazi(o, 'Şekil 3. Kilitli Dosyalar sekmesi: hata 32 ve Restart Manager\'ın bulduğu tutan process (PID, tür, exe yolu)')
+resim(o, os.path.join(GORSEL, 'ekran_kilitli.png'), 15.5)
+alt_yazi(o, 'Şekil 3. Kilitli dosyalar sayfası (Demo modu): hata 32 ve Restart Manager\'ın bulduğu tutan process (PID, tür, exe yolu). '
+            'Ekran görüntüsü ayrı bir çalıştırmadandır; PID her çalıştırmada değişir, eşleşme her seferinde aynı biçimde denetlenir.')
 
 baslik2(o, '4.4 Diskte gerçekten kaplanan alan (B4)')
 alt_yazi(o, f'Tablo 3. Demo klasöründe mantıksal boyut ve diskte kaplanan alan (küme 4.096 B, {A_TOP["Dosya"]} dosya)')

@@ -17,7 +17,7 @@ public sealed class TasimaSonucFormu : Form
 {
     private readonly TasimaRaporu _rapor;
     private readonly Label _kaliciSonuc;
-    private readonly Button _kaliciDugme;
+    private readonly ModernDugme _kaliciDugme;
 
     public TasimaSonucFormu(TasimaRaporu rapor)
     {
@@ -26,32 +26,54 @@ public sealed class TasimaSonucFormu : Form
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false; ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
-        BackColor = Tema.Arkaplan; Font = Tema.Normal; AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(760, 520);
+        BackColor = Tema.Arkaplan; Font = Tema.Normal; AutoScaleMode = AutoScaleMode.None;
+        Icon = UygulamaSimgesi.Al();
+        ClientSize = Tema.Boyut(820, 570);
+        int ic = Tema.O(780);
 
-        var govde = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(18), AutoScroll = true };
+        var govde = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = Tema.O(20, 18, 20, 10), AutoScroll = true, BackColor = Tema.Arkaplan };
 
-        govde.Controls.Add(Tema.Etiket(rapor.KuruCalistirma
-            ? "Kuru çalıştırma: hiçbir dosya taşınmadı. Aşağıdaki sayılar 'taşınsaydı' ne olacağını gösterir."
-            : "Taşıma tamamlandı.", Tema.Bolum));
+        govde.Controls.Add(new Label
+        {
+            Text = rapor.KuruCalistirma ? "Kuru çalıştırma: hiçbir dosya taşınmadı" : "Taşıma tamamlandı",
+            Font = Tema.Kalin16, ForeColor = Tema.MetinKoyu, AutoSize = true, Margin = new Padding(0),
+        });
+        govde.Controls.Add(new Label
+        {
+            Text = rapor.KuruCalistirma ? "Aşağıdaki sayılar 'taşınsaydı' ne olacağını gösterir." : "Dosyalar Geri Dönüşüm Kutusu'nda; oradan geri yüklenebilir.",
+            ForeColor = Tema.MetinSoluk, AutoSize = true, Margin = Tema.O(0, 4, 0, 14),
+        });
 
         // Üç büyük kart: taşınan boyut, diskte açılan alan, kutu artışı
-        var kartlar = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.LeftToRight, Margin = new Padding(0, 8, 0, 8) };
-        kartlar.Controls.Add(Kart("Taşınan boyut", Bicim.Boyut(rapor.TasinanBoyut), $"{Bicim.Sayi(rapor.Tasinan)} dosya", Tema.Vurgu));
-        kartlar.Controls.Add(Kart("Diskte gerçekten açılan alan", rapor.KuruCalistirma ? "—" : Bicim.Boyut(rapor.AcilanAlan),
-            "C: boş alan (önce → sonra) farkı", rapor.AcilanAlan > rapor.TasinanBoyut / 2 ? Tema.Yesil : Tema.Turuncu));
-        kartlar.Controls.Add(Kart("Geri Dönüşüm Kutusu büyüdü", rapor.KuruCalistirma ? "—" : Bicim.Boyut(rapor.KutuArtisi),
-            "SHQueryRecycleBinW (önce → sonra)", Tema.Mavi));
+        var kartlar = new TableLayoutPanel { Width = ic, Height = Tema.O(96), ColumnCount = 3, Margin = Tema.O(0, 0, 0, 14), BackColor = Tema.Arkaplan };
+        for (int i = 0; i < 3; i++) kartlar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
+        void Ekle(int i, IstatistikKarti k)
+        {
+            k.Dock = DockStyle.Fill;
+            k.Margin = new Padding(i == 0 ? 0 : Tema.O(6), 0, i == 2 ? 0 : Tema.O(6), 0);
+            kartlar.Controls.Add(k, i, 0);
+        }
+        bool iyi = rapor.AcilanAlan > rapor.TasinanBoyut / 2;
+        Ekle(0, new IstatistikKarti("Taşınan boyut", Tema.Simge.Cop, Tema.Vurgu) { Deger = Bicim.Boyut(rapor.TasinanBoyut), Alt = $"{Bicim.Sayi(rapor.Tasinan)} dosya" });
+        Ekle(1, new IstatistikKarti("Diskte gerçekten açılan", Tema.Simge.Disk, iyi ? Tema.Yesil : Tema.Turuncu)
+        {
+            Deger = rapor.KuruCalistirma ? "—" : Bicim.Boyut(rapor.AcilanAlan),
+            Alt = "C: boş alan farkı (önce → sonra)",
+            DegerRengi = rapor.KuruCalistirma ? null : iyi ? Tema.Yesil : Tema.Turuncu,
+        });
+        Ekle(2, new IstatistikKarti("Geri Dönüşüm Kutusu büyüdü", Tema.Simge.Ekle, Tema.Mavi)
+        {
+            Deger = rapor.KuruCalistirma ? "—" : Bicim.Boyut(rapor.KutuArtisi),
+            Alt = "SHQueryRecycleBinW (önce → sonra)",
+        });
         govde.Controls.Add(kartlar);
 
-        var aciklama = new Label
-        {
-            AutoSize = true, MaximumSize = new Size(710, 0), ForeColor = Tema.MetinKoyu, Margin = new Padding(3, 0, 3, 10),
-            Text = "Neden 'taşınan' ile 'açılan' farklı?  Aynı sürücüde Geri Dönüşüm Kutusu'na taşımak, NTFS'te dosyanın " +
-                   @"C:\$Recycle.Bin\<SID>\$R... adına YENİDEN ADLANDIRILMASIDIR (IRP_MJ_SET_INFORMATION / FileRenameInformation). " +
-                   "Veri kümeleri yerinden kıpırdamaz; bu yüzden boş alan neredeyse hiç değişmez. Yeni oluşan küçük $I kayıtları " +
-                   "boş alanı biraz AZALTABİLİR bile. Alan ancak kutudan kalıcı silinince açılır.",
-        };
+        var aciklama = new NotKarti(
+            "Neden 'taşınan' ile 'açılan' farklı?  Aynı sürücüde Geri Dönüşüm Kutusu'na taşımak, NTFS'te dosyanın " +
+            @"C:\$Recycle.Bin\<SID>\$R... adına YENİDEN ADLANDIRILMASIDIR (IRP_MJ_SET_INFORMATION / FileRenameInformation). " +
+            "Veri kümeleri yerinden kıpırdamaz; bu yüzden boş alan neredeyse hiç değişmez. Yeni oluşan küçük $I kayıtları " +
+            "boş alanı biraz AZALTABİLİR bile. Alan ancak kutudan kalıcı silinince açılır.", Tema.Vurgu)
+        { Width = ic, Margin = Tema.O(0, 0, 0, 12) };
         govde.Controls.Add(aciklama);
 
         string ayrinti =
@@ -60,32 +82,30 @@ public sealed class TasimaSonucFormu : Form
             $"C: boş alan: {Bicim.Boyut(rapor.BosOnce)} → {Bicim.Boyut(rapor.BosSonra)}   ·   Kutu: {Bicim.Boyut(rapor.KutuOnce)} → {Bicim.Boyut(rapor.KutuSonra)}\n" +
             $"Süre {Bicim.Ondalik(rapor.Olcum.DuvarMs, 0)} ms · kernel {Bicim.Ondalik(rapor.Olcum.KernelMs)} ms · user {Bicim.Ondalik(rapor.Olcum.UserMs)} ms · " +
             $"bağlam değişimi {Bicim.Sayi(rapor.Olcum.BaglamDegisimi)} · API çağrısı {Bicim.Sayi(rapor.Olcum.ToplamApi)}";
-        govde.Controls.Add(new Label { Text = ayrinti, AutoSize = true, MaximumSize = new Size(710, 0), ForeColor = Tema.MetinSoluk, Margin = new Padding(3, 0, 3, 12) });
+        govde.Controls.Add(new Label { Text = ayrinti, AutoSize = true, MaximumSize = new Size(ic, 0), ForeColor = Tema.MetinSoluk, Font = Tema.Kucuk, Margin = Tema.O(2, 0, 0, 14) });
 
-        _kaliciDugme = Tema.Dugme($"Bu aracın taşıdığı {rapor.KutuYollari.Count} dosyayı kutudan KALICI sil ve ölç", renk: Tema.Kirmizi);
-        _kaliciDugme.Enabled = !rapor.KuruCalistirma && rapor.KutuYollari.Count > 0;
+        _kaliciDugme = new ModernDugme($"Bu aracın taşıdığı {rapor.KutuYollari.Count} dosyayı kutudan KALICI sil ve ölç", Tema.Simge.Uyari, DugmeTuru.Renkli, Tema.Kirmizi)
+        {
+            Margin = new Padding(0),
+            Enabled = !rapor.KuruCalistirma && rapor.KutuYollari.Count > 0,
+        };
         _kaliciDugme.Click += (_, _) => KaliciSil();
         govde.Controls.Add(_kaliciDugme);
-        _kaliciSonuc = new Label { AutoSize = true, MaximumSize = new Size(710, 0), Font = Tema.Kalin, ForeColor = Tema.Yesil, Margin = new Padding(3, 6, 3, 6) };
+        _kaliciSonuc = new Label { AutoSize = true, MaximumSize = new Size(ic, 0), Font = Tema.Kalin, ForeColor = Tema.Yesil, Margin = Tema.O(2, 8, 0, 6) };
         govde.Controls.Add(_kaliciSonuc);
 
-        var kapat = Tema.Dugme("Kapat", birincil: true);
-        kapat.DialogResult = DialogResult.OK;
-        var alt = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Padding = new Padding(12), BackColor = Tema.Kart };
+        var kapat = new ModernDugme("Kapat", null, DugmeTuru.Ana, null) { DialogResult = DialogResult.OK, Margin = new Padding(0) };
+        var alt = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = Tema.O(66), Padding = Tema.O(0, 14, 20, 0), BackColor = Tema.Kart };
         alt.Controls.Add(kapat);
         Controls.Add(govde);
         Controls.Add(alt);
         AcceptButton = kapat;
     }
 
-    private static Panel Kart(string baslik, string deger, string alt, Color renk)
+    protected override void OnHandleCreated(EventArgs e)
     {
-        var p = new Panel { Size = new Size(228, 108), BackColor = Tema.Kart, Margin = new Padding(0, 0, 10, 0), Padding = new Padding(14, 10, 10, 10) };
-        p.Controls.Add(new Label { Text = alt, Dock = DockStyle.Top, Height = 22, ForeColor = Tema.MetinSoluk, Font = Tema.Kucuk });
-        p.Controls.Add(new Label { Text = deger, Dock = DockStyle.Top, Height = 44, ForeColor = renk, Font = Tema.BuyukSayi });
-        p.Controls.Add(new Label { Text = baslik, Dock = DockStyle.Top, Height = 24, ForeColor = Tema.MetinKoyu, Font = Tema.Kalin });
-        p.Controls.Add(new Panel { Dock = DockStyle.Left, Width = 4, BackColor = renk });
-        return p;
+        base.OnHandleCreated(e);
+        Native.GorunumApi.PencereTemasi(Handle, Tema.Karanlik, Tema.Cizgi);   // başlık çubuğu temaya uysun
     }
 
     private void KaliciSil()

@@ -15,6 +15,8 @@
     <PlatformTarget>x64</PlatformTarget>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Exe dosyasının ve pencerenin simgesi (Kaynaklar/simge.py ile çizildi; 16–256 piksel, 8 boyut). -->
+    <ApplicationIcon>Kaynaklar\uygulama.ico</ApplicationIcon>
     <RootNamespace>DiskTemizleyici</RootNamespace>
     <AssemblyName>DiskTemizleyici</AssemblyName>
     <SatelliteResourceLanguages>tr</SatelliteResourceLanguages>
@@ -29,6 +31,8 @@
   <ItemGroup>
     <!-- Demo dosyalarını üreten kod iki projede de ortak kullanılır (tek kaynak dosya). -->
     <Compile Include="..\Ortak\DemoUretici.cs" Link="Ortak\DemoUretici.cs" />
+    <!-- Pencere / görev çubuğu simgesi: exe'nin içine gömülür, çalışırken akıştan okunur. -->
+    <EmbeddedResource Include="Kaynaklar\uygulama.ico" LogicalName="uygulama.ico" />
   </ItemGroup>
 
 </Project>

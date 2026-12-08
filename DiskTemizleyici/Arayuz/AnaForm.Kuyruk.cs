@@ -14,33 +14,43 @@ namespace DiskTemizleyici.Arayuz;
 
 public sealed partial class AnaForm
 {
-    private TabPage _kuyrukSekmesi = null!;
-    private HizliListe _kuyrukListe = null!;
-    private Label _kuyrukOzet = null!;
+    private ModernListe _kuyrukListe = null!;
+    private IstatistikKarti _kartKuyrukToplam = null!, _kartKuyrukBu = null!, _kartKuyrukBaska = null!;
 
-    private TabPage KuyrukSekmesi()
+    private Sayfa KuyrukSayfasi()
     {
-        _kuyrukSekmesi = Sekme("  Yeniden Başlatma Kuyruğu  ");
-        var bilgi = Tema.BilgiKutusu(
+        var sayfa = new Sayfa("Yeniden başlatma kuyruğu", "Yeniden başlatma kuyruğu",
+            "Windows'un bir sonraki açılışta sileceği ya da taşıyacağı dosyalar. Salt okunur; başka yazılımların girdilerine dokunulmaz.",
             @"HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\PendingFileRenameOperations (ve ...2) · REG_MULTI_SZ: dizeler ikişer okunur " +
             "(kaynak, hedef). Hedef boşsa dosya SİLİNİR; '!' öneki 'üzerine yaz' demektir. Açılışta smss.exe bu listeyi programlar başlamadan uygular. " +
             ".NET Registry sınıfı boş dizeleri kaybedebileceği için değer RegGetValueW ile HAM bayt olarak okunur. Bu bilgisayarda görülen '*1' gibi " +
             "önekler Microsoft tarafından belgelenmemiştir; ham hâliyle gösterilir.",
-            Tema.Mavi, 84);
+            Tema.Mavi);
+        var yenile = new ModernDugme("Yenile", Tema.Simge.Yenile, DugmeTuru.Ana, null) { Margin = new Padding(0) };
+        yenile.Click += (_, _) => KuyruguYenile();
+        sayfa.SagAlan.Controls.Add(yenile);
 
-        _kuyrukListe = Tema.Liste(("Değer", 220), ("Sıra", 50), ("Önek", 55), ("İşlem", 200), ("Kaynak", 520), ("Hedef", 200), ("Ekleyen", 140));
-        var dugmeler = Tema.DugmeSirasi();
-        var yenile = Tema.Dugme("Yenile", birincil: true); yenile.Click += (_, _) => KuyruguYenile();
-        var geri = Tema.YoneticiDugmesi("Seçili girdiyi geri al (yalnız bu aracınki)"); geri.Click += (_, _) => KuyruktanGeriAl();
-        _kuyrukOzet = Tema.Etiket("", Tema.Kalin);
-        dugmeler.Controls.Add(yenile); dugmeler.Controls.Add(geri); dugmeler.Controls.Add(_kuyrukOzet);
+        _kartKuyrukToplam = new IstatistikKarti("Kuyruktaki girdi", Tema.Simge.Gunluk, Tema.Mavi) { Alt = "PendingFileRenameOperations" };
+        _kartKuyrukBu = new IstatistikKarti("Bu aracın eklediği", Tema.Simge.Cop, Tema.Kirmizi) { Alt = "yalnız bunlar geri alınabilir" };
+        _kartKuyrukBaska = new IstatistikKarti("Başka yazılımların", Tema.Simge.Kalkan, Tema.Gri) { Alt = "dokunulmaz, yalnız listelenir" };
 
-        var orta = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 6, 0, 0) };
-        orta.Controls.Add(KartPanel(_kuyrukListe));
-        _kuyrukSekmesi.Controls.Add(orta);
-        _kuyrukSekmesi.Controls.Add(dugmeler);
-        _kuyrukSekmesi.Controls.Add(bilgi);
-        return _kuyrukSekmesi;
+        _kuyrukListe = Tema.Liste(("Değer", 200), ("Sıra", 46), ("Önek", 52), ("İşlem", 110), ("Kaynak", 420), ("Hedef", 150), ("Ekleyen", 130));
+        _kuyrukListe.EtiketSutunu = 6;
+        // Dar pencerede önce uzun yol sütunları daralır; Sıra ve Önek (ör. "*1") hiç kesilmez
+        _kuyrukListe.DaraltmaSirasi = new[] { 4, 0, 5, 3 };
+        _kuyrukListe.EnAzGenislik = new() { [0] = 120, [1] = 46, [2] = 52, [3] = 80, [4] = 200, [5] = 80, [6] = 110 };
+        _kuyrukListe.BosMesaj = "Kuyruk boş";
+        _kuyrukListe.BosAciklama = "Yeniden başlatmada silinmeyi ya da taşınmayı bekleyen dosya yok.";
+        var geri = Tema.YoneticiDugmesi("Seçili girdiyi geri al");
+        geri.Kucuk = true;
+        geri.Click += (_, _) => KuyruktanGeriAl();
+        new ToolTip().SetToolTip(geri, "Yalnız BU ARACIN eklediği girdi geri alınabilir (yönetici gerekir).");
+
+        sayfa.Govde.Controls.Add(ListeKarti(_kuyrukListe, "Girdiler (açılışta sırayla uygulanır)", geri));
+        sayfa.Govde.Controls.Add(Bosluk(14));
+        sayfa.Govde.Controls.Add(KartSirasi(_kartKuyrukToplam, _kartKuyrukBu, _kartKuyrukBaska));
+        sayfa.Gosterildi = KuyruguYenile;
+        return sayfa;
     }
 
     private void KuyruguYenile()
@@ -50,13 +60,16 @@ public sealed partial class AnaForm
         _kuyrukListe.Items.Clear();
         foreach (var g in girdiler)
         {
-            var it = new ListViewItem(new[] { g.DegerAdi, g.Sira.ToString(), g.Onek, g.IslemAdi, g.Kaynak, g.Hedef, g.BuAracEkledi ? "BU ARAÇ" : "başka yazılım" }) { Tag = g };
-            if (g.BuAracEkledi) { it.ForeColor = Tema.Kirmizi; it.Font = Tema.Kalin; }
+            var it = new ListViewItem(new[] { g.DegerAdi, g.Sira.ToString(), g.Onek, g.IslemAdi, g.Kaynak, g.Hedef, g.BuAracEkledi ? "Bu araç" : "Başka yazılım" }) { Tag = g, ToolTipText = g.Kaynak };
+            it.SubItems[6].Tag = g.BuAracEkledi ? Tema.Kirmizi : Tema.Gri;
+            if (g.BuAracEkledi) it.Font = Tema.Kalin;
             _kuyrukListe.Items.Add(it);
         }
         _kuyrukListe.EndUpdate();
         int bizim = girdiler.Count(g => g.BuAracEkledi);
-        _kuyrukOzet.Text = $"   {girdiler.Count} girdi · bu aracın: {bizim} · başka yazılımların: {girdiler.Count - bizim}";
+        _kartKuyrukToplam.Deger = Bicim.Sayi(girdiler.Count);
+        _kartKuyrukBu.Deger = Bicim.Sayi(bizim);
+        _kartKuyrukBaska.Deger = Bicim.Sayi(girdiler.Count - bizim);
         Gunlukci.Yaz($"Kuyruk okundu: {girdiler.Count} girdi, bu aracın {bizim}");
     }
 

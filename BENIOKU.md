@@ -53,18 +53,30 @@ Program pencereli bir uygulama olduğu için PowerShell'de çıktıyı `| Out-Ho
 
 Ayrıntı: [OLCUM_REHBERI.md](OLCUM_REHBERI.md).
 
-## 3. Arayüz (6 sekme)
+## 3. Arayüz (sol menüde 7 sayfa)
 
-| Sekme | Ne var |
+| Sayfa | Ne var |
 |---|---|
-| **Temizlik** | Kategoriler (kalkanlı olanlar yönetici ister), yaş filtresi (varsayılan 24 saat), kuru çalıştırma, Tara → liste → **Taşı** (onay penceresi) |
-| **Kilitli Dosyalar** | Kilitli dosyalar, tutan process (PID, ad, tür), "kapatınca tekrar dene", **yeniden başlatmada sil**, geri al |
-| **Yeniden Başlatma Kuyruğu** | `PendingFileRenameOperations` girdileri (salt listeleme; yalnız bu aracın eklediği geri alınabilir) |
-| **Alan Analizi** | Mantıksal boyut ↔ diskte gerçek boyut; küme israfı, MFT içi, sıkıştırma, seyrek, hard link |
+| **Genel bakış** | C: boş alan halkası, Geri Dönüşüm Kutusu, kuyruk ve son tarama kartları, hızlı işlemler, son taramanın kategori grafiği. Değerler açılışta ölçülür |
+| **Temizlik** | Kategoriler (kalkanlı olanlar yönetici ister), yaş filtresi (varsayılan 24 saat), Tara → arama ve süzgeç çipleri (Tümü · Seçili · Kilitli · Yalnız demo) → **Kuru çalıştır** ya da **Geri Dönüşüm Kutusu'na taşı** (onay penceresi) |
+| **Kilitli dosyalar** | Kilitli dosyalar, tutan process (PID, ad, tür), "kapatınca tekrar dene", **yeniden başlatmada sil**, geri al |
+| **Yeniden başlatma kuyruğu** | `PendingFileRenameOperations` girdileri (salt listeleme; yalnız bu aracın eklediği geri alınabilir) |
+| **Alan analizi** | Mantıksal boyut ↔ diskte gerçek boyut; küme israfı, MFT içi, sıkıştırma, seyrek, hard link |
 | **Ölçümler** | Son işlemin kernel/user süresi, bağlam değişimi, API sayaçları ve kernel yolu, 3 yöntem karşılaştırması |
 | **Hakkında** | Güvenlik ilkeleri, registry temizliğinin neden yapılmadığı (B5), 5 işletim sistemi karşılaştırması |
 
-Başlıkta her zaman: kullanıcı yetkisi, bütünlük düzeyi (Medium/High), C: boş alan, kutu boyutu.
+Sol altta her zaman: kullanıcı yetkisi, bütünlük düzeyi (Medium/High), C: boş alan, kutu boyutu.
+
+**Başlık çubuğu:** **[ Demo | Bu bilgisayar ]** çalışma modu anahtarı, açık/karanlık tema düğmesi (ay/güneş),
+pencere düğmeleri. Seçilen mod ve tema `%LOCALAPPDATA%\DiskTemizleyici\ayarlar.txt` dosyasında tutulur.
+
+| Mod | Ne taranır | Seçim | Ekranda |
+|---|---|---|---|
+| **Demo** (varsayılan) | Yalnız `%TEMP%\DiskTemizleyici_Demo` (yoksa Tara'dan önce oluşturulur) | Deneme dosyalarının hepsi işaretli gelir | Kullanıcı adı ve klasör yolları gizlenir (`C:\Users\…` → `%TEMP%`, `%USERPROFILE%`). Yalnız görüntüdür |
+| **Bu bilgisayar** | Gerçek kategoriler (`%TEMP%`, tarayıcı önbellekleri, küçük resim önbelleği, hata raporları…) | **Hiçbir dosya işaretli gelmez**; taşınacakları kullanıcı kendisi seçer | Gerçek yollar |
+
+Tarama sürerken mod değiştirilemez. Mod değişince önceki tarama sonuçları silinir.
+Sunumda kullanım: [DEMO_SENARYOSU.md](DEMO_SENARYOSU.md).
 
 ## 4. Güvenlik ilkeleri (kodla zorlanır)
 
@@ -115,11 +127,11 @@ Program verileri: `%LOCALAPPDATA%\DiskTemizleyici\` (log.txt, Olcumler\, kuyruga
 | B2 Kim tutuyor (Restart Manager) | `Kilit/RestartManagerSorgu.cs` | `--bukum`: PID + KilitTutucu eşleşti |
 | B3 Yeniden başlatmada sil + kuyruk | `Kilit/YenidenBaslatmaSilici.cs`, `Kilit/BeklemeKuyrugu.cs` | Standart kullanıcıda hata 5; 15 yabancı girdi yalnız listelendi |
 | B4 Gerçek kazanılan alan | `Alan/AlanAnalizcisi.cs`, `Alan/AlanRaporu.cs` | `Olcumler/alan_*.csv`, `bukum_alan_dosyalar_*.csv` |
-| B5 Registry temizliği neden yok | Hakkında sekmesi, `SAVUNMA_NOTLARI.md` | Gerekçe metni |
-| C1 System call izi (en sık 10 çağrı, API → kernel yolu) | `Olcum/ApiSayaci.cs`, Ölçümler sekmesi; Process Monitor adımları OLCUM_REHBERI §2 | `Olcumler/tara_api_top10_*.csv`; Procmon kaydı (elle alınacak) |
+| B5 Registry temizliği neden yok | Hakkında sayfası, `SAVUNMA_NOTLARI.md` | Gerekçe metni |
+| C1 System call izi (en sık 10 çağrı, API → kernel yolu) | `Olcum/ApiSayaci.cs`, Ölçümler sayfası; Process Monitor adımları OLCUM_REHBERI §2 | `Olcumler/tara_api_top10_*.csv`; Procmon kaydı (elle alınacak) |
 | C2 User / kernel modu, bağlam değişimi | `Olcum/SurecOlcer.cs`, `Olcum/BaglamDegisimi.cs` | `Olcumler/tara_turlar_*.csv` (5 tekrar) |
 | C3 İzin modeli (UAC, bütünlük düzeyi, UIPI) | `Olcum/YetkiBilgisi.cs`, başlık kartları, "Yönetici olarak yeniden başlat" | `--bukum`: Medium + Limited; MoveFileEx hata 5 |
-| C4 OS karşılaştırması (5 OS) | Hakkında sekmesi, SAVUNMA_NOTLARI §9 | Tablo + şema (raporda) |
+| C4 OS karşılaştırması (5 OS) | Hakkında sayfası, SAVUNMA_NOTLARI §9 | Tablo + şema (raporda) |
 | C5 Görünürlük ve rıza | Görünür pencere/konsol, onay pencereleri, günlük; servis/görev/otomatik başlatma yok | `%LOCALAPPDATA%\DiskTemizleyici\log.txt` |
 | C6 Kırılma testine hazırlık | KIRILMA_TESTI.md, testler | 35 test + prova listesi + geri yükleme noktası adımları |
 | Yöntem karşılaştırması (3 numaralandırma yöntemi) | `Olcum/Karsilastirma.cs` | `Olcumler/karsilastir_*.csv` |

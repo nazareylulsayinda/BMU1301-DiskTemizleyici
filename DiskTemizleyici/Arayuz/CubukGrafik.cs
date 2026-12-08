@@ -19,11 +19,12 @@ public sealed class CubukGrafik : Control
     private List<Cubuk> _cubuklar = new();
     public string Baslik { get; set; } = "";
     public string Birim { get; set; } = "";
+    /// <summary>Hiç çubuk yokken gösterilen yazı.</summary>
+    public string BosMesaj { get; set; } = "Henüz veri yok.";
 
-    private static readonly Color[] Palet =
+    private static Color[] Palet => new[]
     {
-        Color.FromArgb(14, 124, 134), Color.FromArgb(37, 99, 195), Color.FromArgb(214, 110, 0),
-        Color.FromArgb(120, 60, 160), Color.FromArgb(30, 132, 73), Color.FromArgb(192, 40, 40),
+        Tema.Vurgu, Tema.Mavi, Tema.Turuncu, Tema.Mor, Tema.Yesil, Tema.Kirmizi,
     };
 
     public CubukGrafik()
@@ -44,62 +45,57 @@ public sealed class CubukGrafik : Control
     {
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
         g.Clear(BackColor);
 
-        float olcek = DeviceDpi / 96f;
-        float ust = 10 * olcek;
+        int ust = Tema.O(4);
         if (Baslik.Length > 0)
         {
-            g.DrawString(Baslik, Tema.Kalin, new SolidBrush(Tema.MetinKoyu), 12 * olcek, ust);
-            ust += Tema.Kalin.GetHeight(g) + 8 * olcek;
+            Ciz.Yazi(g, Baslik, Tema.Kalin, Tema.MetinKoyu, new Rectangle(0, ust, Width, Tema.O(22)));
+            ust += Tema.O(32);
         }
         if (_cubuklar.Count == 0)
         {
-            g.DrawString("Henüz veri yok.", Tema.Normal, new SolidBrush(Tema.MetinSoluk), 12 * olcek, ust);
+            Ciz.Yazi(g, BosMesaj, Tema.Normal, Tema.MetinSilik, new Rectangle(0, ust, Width, Tema.O(22)));
             return;
         }
 
-        float etiketGen = _cubuklar.Max(c => g.MeasureString(c.Etiket, Font).Width) + 20 * olcek;
-        float solX = 12 * olcek + etiketGen;
-        float sagBosluk = 150 * olcek;
-        float alanGen = Math.Max(40, Width - solX - sagBosluk);
-        float satirYuk = Math.Min(38 * olcek, (Height - ust - 10 * olcek) / _cubuklar.Count);
-        float cubukYuk = satirYuk * 0.6f;
+        int etiketGen = _cubuklar.Max(c => Ciz.Genislik(c.Etiket, Font)) + Tema.O(14);
+        int solX = etiketGen;
+        int sagBosluk = Tema.O(130);
+        int alanGen = Math.Max(Tema.O(40), Width - solX - sagBosluk);
+        float satirYuk = Math.Min(Tema.Of(40), (Height - ust - Tema.O(6)) / (float)_cubuklar.Count);
+        float cubukYuk = Math.Min(Tema.Of(22), satirYuk * 0.62f);
         double enBuyuk = Math.Max(1e-9, _cubuklar.Max(c => c.Deger + c.Sapma));
-
-        using var metinFircasi = new SolidBrush(Tema.MetinKoyu);
-        using var solukFirca = new SolidBrush(Tema.MetinSoluk);
-        using var cizgi = new Pen(Tema.Cizgi);
-        g.DrawLine(cizgi, solX, ust, solX, ust + satirYuk * _cubuklar.Count);
 
         for (int i = 0; i < _cubuklar.Count; i++)
         {
             var c = _cubuklar[i];
             float y = ust + i * satirYuk;
             float ortaY = y + satirYuk / 2;
-            var etiketBoyut = g.MeasureString(c.Etiket, Font);
-            g.DrawString(c.Etiket, Font, metinFircasi, solX - etiketBoyut.Width - 8 * olcek, ortaY - etiketBoyut.Height / 2);
+            Ciz.Yazi(g, c.Etiket, Font, Tema.MetinKoyu, new Rectangle(0, (int)y, etiketGen - Tema.O(12), (int)satirYuk), TextFormatFlags.Right);
 
+            // Arka iz (gri) + değer çubuğu (yuvarlak köşeli)
+            var iz = new RectangleF(solX, ortaY - cubukYuk / 2, alanGen, cubukYuk);
+            Ciz.YuvarlakKutu(g, iz, Tema.Of(5), Tema.Zemin2);
             float gen = (float)(c.Deger / enBuyuk * alanGen);
             var renk = c.Renk ?? Palet[i % Palet.Length];
-            using (var f = new SolidBrush(renk))
-                g.FillRectangle(f, solX, ortaY - cubukYuk / 2, Math.Max(1, gen), cubukYuk);
+            if (gen > 0) Ciz.YuvarlakKutu(g, new RectangleF(solX, iz.Y, Math.Max(Tema.Of(3), gen), cubukYuk), Tema.Of(5), renk);
 
             // ± standart sapma bıyığı
             if (c.Sapma > 0)
             {
                 float x1 = (float)((c.Deger - c.Sapma) / enBuyuk * alanGen) + solX;
                 float x2 = (float)((c.Deger + c.Sapma) / enBuyuk * alanGen) + solX;
-                using var p = new Pen(Tema.MetinKoyu, 1.5f * olcek);
+                using var p = new Pen(Tema.MetinKoyu, Tema.Of(1.5f));
                 g.DrawLine(p, x1, ortaY, x2, ortaY);
                 g.DrawLine(p, x1, ortaY - cubukYuk / 3, x1, ortaY + cubukYuk / 3);
                 g.DrawLine(p, x2, ortaY - cubukYuk / 3, x2, ortaY + cubukYuk / 3);
             }
 
             string metin = c.DegerMetni ?? (Bicim.Ondalik(c.Deger) + (c.Sapma > 0 ? " ± " + Bicim.Ondalik(c.Sapma) : "") + " " + Birim);
-            float xm = solX + (float)((c.Deger + c.Sapma) / enBuyuk * alanGen) + 8 * olcek;
-            g.DrawString(metin, Tema.Kucuk, solukFirca, xm, ortaY - Tema.Kucuk.GetHeight(g) / 2);
+            int xm = solX + (int)Math.Max(gen, (float)((c.Deger + c.Sapma) / enBuyuk * alanGen)) + Tema.O(8);
+            if (xm > solX + alanGen - Tema.O(4)) xm = solX + alanGen + Tema.O(8);
+            Ciz.Yazi(g, metin, Tema.KucukKalin, Tema.MetinSoluk, new Rectangle(xm, (int)y, Width - xm, (int)satirYuk));
         }
     }
 }

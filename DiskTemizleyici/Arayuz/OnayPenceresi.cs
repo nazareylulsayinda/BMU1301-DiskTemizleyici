@@ -1,16 +1,28 @@
 // =====================================================================================
 //  OnayPenceresi.cs — Rıza ilkesi (C5): geri dönüşü zor her işlemden önce açık onay.
 // -------------------------------------------------------------------------------------
-//  MessageBox yerine kendi penceremiz: büyük ve okunur metin, renkli uyarı şeridi ve
-//  varsayılan düğmenin "Vazgeç" olması (yanlışlıkla Enter'a basılırsa hiçbir şey olmaz).
+//  MessageBox yerine kendi penceremiz: büyük ve okunur metin, işlemin rengini taşıyan simge
+//  (camgöbeği = Geri Dönüşüm Kutusu'na taşı, kırmızı = kalıcı silme) ve varsayılan düğmenin
+//  "Vazgeç" olması (yanlışlıkla Enter'a basılırsa hiçbir şey olmaz).
 // =====================================================================================
 
 namespace DiskTemizleyici.Arayuz;
 
 public sealed class OnayPenceresi : Form
 {
-    private OnayPenceresi(string baslik, string anaMetin, string ayrinti, string onayDugmesi, Color serit)
+    protected override void OnHandleCreated(EventArgs e)
     {
+        base.OnHandleCreated(e);
+        Native.GorunumApi.PencereTemasi(Handle, Tema.Karanlik, Tema.Cizgi);   // başlık çubuğu temaya uysun
+    }
+
+    private readonly Color _renk;
+    private readonly bool _tehlikeli;
+
+    private OnayPenceresi(string baslik, string anaMetin, string ayrinti, string onayDugmesi, Color renk)
+    {
+        _renk = renk;
+        _tehlikeli = renk.ToArgb() == Tema.Kirmizi.ToArgb();
         Text = baslik;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false;
@@ -18,34 +30,37 @@ public sealed class OnayPenceresi : Form
         StartPosition = FormStartPosition.CenterParent;
         BackColor = Tema.Kart;
         Font = Tema.Normal;
-        AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(560, 230);
+        AutoScaleMode = AutoScaleMode.None;     // boyutlar Tema.O() ile ölçeklenir
+        Icon = UygulamaSimgesi.Al();
+        int gen = Tema.O(580), sol = Tema.O(96), sag = Tema.O(28);
 
-        var seritPanel = new Panel { Dock = DockStyle.Left, Width = 6, BackColor = serit };
-        var govde = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(22, 18, 18, 12), ColumnCount = 1, RowCount = 3 };
-        govde.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        govde.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        govde.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        var ana = new Label { Text = anaMetin, Font = Tema.Bolum, ForeColor = Tema.MetinKoyu, AutoSize = true, MaximumSize = new Size(gen - sol - sag, 0), Location = new Point(sol, Tema.O(28)) };
+        Controls.Add(ana);
+        var detay = new Label { Text = ayrinti, Font = Tema.Normal, ForeColor = Tema.MetinSoluk, AutoSize = true, MaximumSize = new Size(gen - sol - sag, 0) };
+        Controls.Add(detay);
+        detay.Location = new Point(sol, ana.Bottom + Tema.O(12));
 
-        var ana = new Label { Text = anaMetin, Font = Tema.Bolum, ForeColor = Tema.MetinKoyu, AutoSize = true, MaximumSize = new Size(500, 0), Margin = new Padding(0, 0, 0, 10) };
-        var detay = new Label { Text = ayrinti, Font = Tema.Normal, ForeColor = Tema.MetinSoluk, Dock = DockStyle.Fill };
+        // Alt şerit: açık gri zemin üzerinde sağa yaslı düğmeler
+        var alt = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = Tema.O(68), FlowDirection = FlowDirection.RightToLeft, BackColor = Tema.Zemin2, Padding = Tema.O(0, 16, 20, 0) };
+        var vazgec = new ModernDugme("Vazgeç", null, DugmeTuru.Ikincil, null) { DialogResult = DialogResult.Cancel, Margin = new Padding(0) };
+        var tamam = new ModernDugme(onayDugmesi, _tehlikeli ? Tema.Simge.Uyari : Tema.Simge.Cop, DugmeTuru.Ana, renk) { DialogResult = DialogResult.OK, Margin = Tema.O(0, 0, 10, 0) };
+        alt.Controls.Add(vazgec);
+        alt.Controls.Add(tamam);
+        Controls.Add(alt);
 
-        var dugmeler = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, AutoSize = true };
-        var vazgec = Tema.Dugme("Vazgeç");
-        vazgec.DialogResult = DialogResult.Cancel;
-        var tamam = Tema.Dugme(onayDugmesi, birincil: true, renk: serit);
-        tamam.DialogResult = DialogResult.OK;
-        dugmeler.Controls.Add(vazgec);
-        dugmeler.Controls.Add(tamam);
-
-        govde.Controls.Add(ana, 0, 0);
-        govde.Controls.Add(detay, 0, 1);
-        govde.Controls.Add(dugmeler, 0, 2);
-        Controls.Add(govde);
-        Controls.Add(seritPanel);
-
+        ClientSize = new Size(gen, detay.Bottom + Tema.O(28) + alt.Height);
         AcceptButton = vazgec;   // Enter = Vazgeç (güvenli varsayılan)
         CancelButton = vazgec;
+        Shown += (_, _) => vazgec.Focus();
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        // Sol üstte işlemin renginde yuvarlak simge karosu
+        var karo = new Rectangle(Tema.O(28), Tema.O(26), Tema.O(48), Tema.O(48));
+        Ciz.YuvarlakKutu(e.Graphics, karo, Tema.Of(14), Tema.Acik(_renk, 0.86f));
+        Ciz.Simge(e.Graphics, _tehlikeli ? Tema.Simge.Uyari : Tema.Simge.Cop, 16f, _renk, karo);
     }
 
     /// <summary>Onay penceresini gösterir; kullanıcı onay düğmesine bastıysa true.</summary>

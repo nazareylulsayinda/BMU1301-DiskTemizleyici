@@ -9,21 +9,36 @@ namespace DiskTemizleyici.Arayuz;
 
 public sealed partial class AnaForm
 {
-    private TabPage HakkindaSekmesi()
+    private RichTextBox _hakkindaRtb = null!;
+
+    private Sayfa HakkindaSayfasi()
     {
-        var sekme = Sekme("  Hakkında  ");
-        var rtb = new RichTextBox
+        var sayfa = new Sayfa("Hakkında", "Hakkında", "Bu araç ne yapar, ne yapmaz — ve neden.");
+        _hakkindaRtb = new RichTextBox
         {
             Dock = DockStyle.Fill, ReadOnly = true, BorderStyle = BorderStyle.None, BackColor = Tema.Kart,
-            Font = Tema.Normal, DetectUrls = false, ScrollBars = RichTextBoxScrollBars.Vertical,
+            Font = Tema.Normal, DetectUrls = false, ScrollBars = RichTextBoxScrollBars.ForcedVertical,
         };
+        HakkindaMetniniYaz();
+        // Kalın Windows kaydırma çubuğu yerine ince çubuk (bkz. InceKaydirma.cs)
+        var kart = KartPanel(new InceKaydirma(_hakkindaRtb));
+        kart.Padding = Tema.O(24, 16, 8, 16);
+        sayfa.Govde.Controls.Add(kart);
+        return sayfa;
+    }
 
-        void B(string s) { rtb.SelectionFont = Tema.Bolum; rtb.SelectionColor = Tema.Lacivert; rtb.AppendText("\n" + s + "\n"); }
+    /// <summary>Metni o anki temanın renkleriyle (yeniden) yazar. Tema değişince de çağrılır.</summary>
+    private void HakkindaMetniniYaz()
+    {
+        var rtb = _hakkindaRtb;
+        rtb.Clear();
+        rtb.BackColor = Tema.Kart;
+        void B(string s) { rtb.SelectionFont = Tema.Bolum; rtb.SelectionColor = Tema.VurguYazi; rtb.AppendText("\n" + s + "\n"); }
         void P(string s) { rtb.SelectionFont = Tema.Normal; rtb.SelectionColor = Tema.MetinKoyu; rtb.AppendText(s + "\n"); }
         void M(string s) { rtb.SelectionFont = Tema.Normal; rtb.SelectionColor = Tema.MetinKoyu; rtb.SelectionBullet = true; rtb.AppendText(s + "\n"); rtb.SelectionBullet = false; }
         void K(string s) { rtb.SelectionFont = Tema.Kod; rtb.SelectionColor = Tema.MetinSoluk; rtb.AppendText(s + "\n"); }
 
-        rtb.SelectionFont = Tema.Baslik; rtb.SelectionColor = Tema.Lacivert;
+        rtb.SelectionFont = Tema.Kalin16; rtb.SelectionColor = Tema.MetinKoyu;
         rtb.AppendText("Disk Temizleyici (Windows)\n");
         P("BMU1301 İşletim Sistemleri · Dönem Projesi No 064 · C4 · Kilitli Dosya ve Yeniden Başlatmada Silme · Nazar Eylül Sayında ([Öğrenci No])");
         P("Geçici dosyaları, önbellekleri ve günlükleri bulur; önce önizleme gösterir, onayınızla Geri Dönüşüm Kutusu'na taşır. " +
@@ -49,10 +64,10 @@ public sealed partial class AnaForm
         M("KilitTutucu demo programı GÖRÜNÜR bir konsol penceresinde çalışır, PID'ini ekrana yazar.");
         M("Dosyayı tutan process'ler yalnız gösterilir; ASLA kapatılmaz.");
         M("Her işlem düz metin günlüğe yazılır:");
-        K("    " + Gunlukci.DosyaYolu);
+        K("    " + CalismaModu.Goster(Gunlukci.DosyaYolu));
 
         B("İzin modeli (C3) — şu anki durumunuz");
-        K($"    Kullanıcı         : {_yetki.KullaniciAdi}");
+        K($"    Kullanıcı         : {CalismaModu.KullaniciAdi(_yetki.KullaniciAdi)}");
         K($"    Rol               : {_yetki.RolAdi}");
         K($"    Bütünlük düzeyi   : {_yetki.ButunlukAdi}  (RID 0x{_yetki.ButunlukRid:X4}, GetTokenInformation(TokenIntegrityLevel))");
         K($"    Yükseltme türü    : {_yetki.YukseltmeTuruAdi}");
@@ -72,7 +87,6 @@ public sealed partial class AnaForm
         P("CCleaner; Windows Disk Temizleme (cleanmgr) ve Depolama Algısı. Bu araç onların temel işini (geçici dosya temizliği) yapar, ama registry temizliği yapmaz ve her adımı ölçer.");
 
         rtb.SelectionStart = 0;
-        sekme.Controls.Add(KartPanel(rtb));
-        return sekme;
+        rtb.ScrollToCaret();
     }
 }

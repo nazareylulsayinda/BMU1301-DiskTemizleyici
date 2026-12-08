@@ -42,7 +42,7 @@ uyarı verip yeni nokta oluşturmayabilir — o zaman arayüz yolunu kullanın.
 
 | | |
 |---|---|
-| **Tetikle** | KilitTutucu'yu başlat → Tara → Taşı (kilitli dosya "Kilitli" kalır) → **Kilitli Dosyalar** sekmesinde tutan process görünür → KilitTutucu'yu **Görev Yöneticisi'nden** "Görevi sonlandır" ile öldür (programım öldürmez). |
+| **Tetikle** | Anahtar **Demo**'da → KilitTutucu'yu başlat → Tara → Geri Dönüşüm Kutusu'na taşı (kilitli dosya "Kilitli" kalır) → **Kilitli dosyalar** sayfasında tutan process görünür → KilitTutucu'yu **Görev Yöneticisi'nden** "Görevi sonlandır" ile öldür (programım öldürmez). |
 | **Beklenen** | **Kilitlileri yeniden sorgula** → tutan process listesi boşalır, durum "Bekliyor" olur. **Kapatınca tekrar dene** → onay → dosya kutuya taşınır. Program çökmez; Restart Manager artık yaşamayan PID'i göstermez. |
 | **Neden sağlam** | Her sorgu için **ayrı** Restart Manager oturumu açılıyor (`RestartManagerSorgu.cs:56`), eski PID saklanmıyor; exe yolu bulunamazsa boş geçiliyor. Taşımadan önce sonda yeniden çalışıyor (`TasimaIslemi.OnDenetim`). |
 | **Durum** | ✅ Gerçek çalıştırma: B1/B2 (`--bukum`), Enter ile kapatıp taşıma (arayüz). ☐ **Görev Yöneticisi ile öldürme provası bekliyor** |
@@ -60,7 +60,7 @@ uyarı verip yeni nokta oluşturmayabilir — o zaman arayüz yolunu kullanın.
 
 | | |
 |---|---|
-| **Tetikle** | Tara → **Yalnız demo dosyalarını seç** → (taşımadan önce) PowerShell'de aşağıdaki iki komut → **Taşı**. |
+| **Tetikle** | Anahtar **Demo**'da → **Tara** (40 demo dosyası işaretli gelir) → (taşımadan önce) PowerShell'de aşağıdaki iki komut → **Geri Dönüşüm Kutusu'na taşı**. |
 | **Beklenen** | `demo_05.tmp` → durum **Değişti** (boyut/tarih farklı), taşınmaz. `demo_06.tmp` → **Bulunamadı**. Diğerleri taşınır. Program çökmez. |
 | **Neden sağlam** | `TasimaIslemi.OnDenetim` (satır 120) taşımadan hemen önce boyut + son değişim zamanını yeniden okur. |
 | **Durum** | ✅ Otomatik test `TaramadanSonraDegisenDosyaAtlanir`, `TaramadanSonraSilinenDosyaBulunamadiOlur`. ☐ Arayüzde prova bekliyor. |
@@ -87,7 +87,7 @@ Remove-Item "$env:TEMP\DiskTemizleyici_Demo\demo_06.tmp"
 
 | | |
 |---|---|
-| **Tetikle** | Bütün kategoriler işaretli → **Tara** → 1 saniye sonra **İptal**. |
+| **Tetikle** | Anahtar **Bu bilgisayar**'da (yalnız okur), bütün kategoriler işaretli → **Tara** → 1 saniye sonra **Durdur**. |
 | **Beklenen** | "İPTAL EDİLDİ — o ana kadar bulunanlar listede." Bulunanlar listede kalır, ölçüm yine yazılır, program donmaz; tekrar Tara çalışır. Açık handle kalmaz (`SafeFindHandle` iptalde de `FindClose` çağırır). |
 | **Durum** | ✅ Otomatik test `TaramaIptalEdilinceBulunanlarKorunur`. ☐ Arayüzde prova bekliyor. |
 

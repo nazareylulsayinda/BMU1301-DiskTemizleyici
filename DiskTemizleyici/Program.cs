@@ -29,6 +29,9 @@ internal static class Program
         AppDomain.CurrentDomain.UnhandledException += (_, e) => HataGoster(e.ExceptionObject as Exception);
 
         Gunlukci.Yaz("Arayüz açıldı");
+        Ayarlar.Oku();     // açık / karanlık tema tercihi (%LOCALAPPDATA%\DiskTemizleyici\ayarlar.txt)
+        // Önce açılış ekranı (gerçek sistem sorguları, ~1 sn), sonra ana pencere.
+        using (var acilis = new AcilisEkrani()) Application.Run(acilis);
         Application.Run(new AnaForm());
         Gunlukci.Yaz("Arayüz kapandı");
         return 0;

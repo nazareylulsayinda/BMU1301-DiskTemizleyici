@@ -17,11 +17,12 @@ namespace DiskTemizleyici.Arayuz;
 
 public sealed partial class AnaForm
 {
-    private HizliListe _olcumListe = null!, _apiListe = null!, _tekrarListe = null!;
+    private ModernListe _olcumListe = null!, _apiListe = null!, _tekrarListe = null!;
     private CubukGrafik _olcumGrafik = null!;
     private TextBox _karsilastirKlasor = null!;
     private NumericUpDown _tekrarSayisi = null!;
-    private Label _olcumBaslik = null!, _olcumDurum = null!;
+    private Label _olcumDurum = null!;
+    private IstatistikKarti _kartSure = null!, _kartKernel = null!, _kartUser = null!, _kartBaglam = null!, _kartApi = null!;
 
     // Son ölçümler (dışa aktarım için saklanır)
     private string _sonOlcumAdi = "";
@@ -30,68 +31,97 @@ public sealed partial class AnaForm
     private List<KarsilastirmaOlcumu>? _sonKarsilastirma;
     private List<TaramaSonucu>? _sonTekrarlar;
 
-    private TabPage OlcumSekmesi()
+    private Sayfa OlcumSayfasi()
     {
-        var sekme = Sekme("  Ölçümler  ");
-        var bilgi = Tema.BilgiKutusu(
+        var sayfa = new Sayfa("Ölçümler", "Ölçümler",
+            "Her işlemin işletim sistemine maliyeti: süre, kernel ve user CPU, bağlam değişimi, Win32 çağrıları.",
             "C2 · GetProcessTimes → kernel ve user CPU süresi (çözünürlük ≈ 15,6 ms: küçük işlerde 0 çıkabilir, büyük klasörde ölçün).  " +
             "Bağlam değişimi → NtQuerySystemInformation(SystemProcessInformation) ile bu process'in thread'lerindeki ContextSwitches toplamı.  " +
             "C1 · Uygulama içi sayaçlar her Win32 çağrısını sayar; Process Monitor ise aynı işi kernel tarafında (IRP) görür (OLCUM_REHBERI.md).",
-            Tema.Vurgu, 70);
+            Tema.Vurgu);
+        var disa = new ModernDugme("Ölçümleri dışa aktar", Tema.Simge.Kaydet, DugmeTuru.Ana, null) { Margin = Tema.O(0, 0, 8, 0) };
+        disa.Click += (_, _) => OlcumleriDisaAktar();
+        var klasor = new ModernDugme("Klasörü aç", Tema.Simge.Klasor, DugmeTuru.Ikincil, null) { Margin = new Padding(0) };
+        klasor.Click += (_, _) => KlasoruAc(OlcumKaydedici.VarsayilanKlasor);
+        sayfa.SagAlan.Controls.Add(disa); sayfa.SagAlan.Controls.Add(klasor);
 
-        _olcumBaslik = Tema.Etiket("Son işlem: —", Tema.Bolum);
-        _olcumListe = Tema.Liste(("Ölçüm", 210), ("Değer", 160));
-        _apiListe = Tema.Liste(("#", 32), ("Win32 API", 230), ("Çağrı", 90), ("API → ntdll → kernel yolu", 640));
+        _kartSure = new IstatistikKarti("Duvar saati süresi", Tema.Simge.Saat, Tema.Vurgu) { Alt = "son işlem: —" };
+        _kartKernel = new IstatistikKarti("Kernel modu CPU", Tema.Simge.Islem, Tema.Turuncu);
+        _kartUser = new IstatistikKarti("User modu CPU", Tema.Simge.Uygulama, Tema.Mavi);
+        _kartBaglam = new IstatistikKarti("Bağlam değişimi", Tema.Simge.Yenile, Tema.Mor) { Alt = "thread ContextSwitches" };
+        _kartApi = new IstatistikKarti("Win32 çağrısı", Tema.Simge.Link, Tema.Gri) { Alt = "uygulama içi sayaç" };
+
+        _olcumListe = Tema.Liste(("Ölçüm", 175), ("Değer", 110));
+        _olcumListe.Columns[1].TextAlign = HorizontalAlignment.Right;
+        _olcumListe.BosMesaj = "Henüz ölçüm yok";
+        _olcumListe.BosAciklama = "Bir tarama yapın.";
+        _apiListe = Tema.Liste(("#", 34), ("Win32 API", 220), ("Çağrı", 86), ("API → ntdll → kernel yolu", 620));
         _apiListe.Columns[2].TextAlign = HorizontalAlignment.Right;
-
-        var solUst = new Panel { Dock = DockStyle.Fill };
-        solUst.Controls.Add(KartPanel(_olcumListe));
-        _olcumBaslik.Dock = DockStyle.Top; _olcumBaslik.AutoSize = false; _olcumBaslik.Height = 30;
-        solUst.Controls.Add(_olcumBaslik);
-        var ustBolme = Bol(solUst, BaslikliKart("En sık çağrılan API'ler ve kernel'e giden yolu (C1)", _apiListe), yanYana: true, yuzdeA: 30);
+        _apiListe.KalinSutun = 1;
+        var ustBolme = Bol(ListeKarti(_olcumListe, "Son işlem"), ListeKarti(_apiListe, "En sık çağrılan API'ler ve kernel'e giden yolu (C1)"), yanYana: true, yuzdeA: 34);
 
         // --- Deney kontrolleri ---
-        var deney = Tema.DugmeSirasi();
-        deney.Controls.Add(Tema.Etiket("Tekrar:"));
-        _tekrarSayisi = new NumericUpDown { Minimum = 1, Maximum = 50, Value = 5, Width = 56, Margin = new Padding(3, 5, 10, 3) };
+        var deney = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Tema.Kart, Margin = new Padding(0) };
+        deney.Controls.Add(new Label { Text = "Tekrar", AutoSize = true, ForeColor = Tema.MetinSoluk, Margin = Tema.O(0, 8, 4, 0) });
+        _tekrarSayisi = new NumericUpDown { Minimum = 1, Maximum = 50, Value = 5, Width = Tema.O(50), Margin = Tema.O(0, 4, 8, 0), BorderStyle = BorderStyle.FixedSingle, BackColor = Tema.Zemin2, ForeColor = Tema.MetinKoyu };
         deney.Controls.Add(_tekrarSayisi);
-        var tekrarTara = Tema.Dugme("Taramayı N kez tekrarla", birincil: true); tekrarTara.Click += async (_, _) => await TaramayiTekrarla();
+        var tekrarTara = new ModernDugme("Taramayı N kez tekrarla", Tema.Simge.Oynat, DugmeTuru.Renkli, Tema.Vurgu) { Kucuk = true, Margin = Tema.O(0, 0, 14, 0) };
+        tekrarTara.Click += async (_, _) => await TaramayiTekrarla();
         deney.Controls.Add(tekrarTara);
-        deney.Controls.Add(Tema.Etiket("   Karşılaştırma klasörü:"));
-        _karsilastirKlasor = new TextBox { Width = 330, Text = BeyazListe.Normallestir(Path.GetTempPath()), Margin = new Padding(3, 5, 3, 3) };
+        deney.Controls.Add(new Label { Text = "Klasör", AutoSize = true, ForeColor = Tema.MetinSoluk, Margin = Tema.O(0, 8, 4, 0) });
+        _karsilastirKlasor = new TextBox { Width = Tema.O(240), Text = BeyazListe.Normallestir(Path.GetTempPath()), Margin = Tema.O(0, 4, 4, 0), BorderStyle = BorderStyle.FixedSingle, BackColor = Tema.Zemin2, ForeColor = Tema.MetinKoyu };
         deney.Controls.Add(_karsilastirKlasor);
-        var sec = Tema.Dugme("…"); sec.Click += (_, _) => { using var d = new FolderBrowserDialog { SelectedPath = _karsilastirKlasor.Text }; if (d.ShowDialog(this) == DialogResult.OK) _karsilastirKlasor.Text = d.SelectedPath; };
+        var sec = new ModernDugme("", Tema.Simge.Klasor, DugmeTuru.Ikincil, null) { Kucuk = true, Margin = Tema.O(0, 0, 6, 0) };
+        sec.Click += (_, _) => { using var d = new FolderBrowserDialog { SelectedPath = _karsilastirKlasor.Text }; if (d.ShowDialog(this) == DialogResult.OK) _karsilastirKlasor.Text = d.SelectedPath; };
         deney.Controls.Add(sec);
-        var karsilastir = Tema.Dugme("3 yöntemi karşılaştır", birincil: true); karsilastir.Click += async (_, _) => await Karsilastir();
+        var karsilastir = new ModernDugme("3 yöntemi karşılaştır", Tema.Simge.Grafik, DugmeTuru.Renkli, Tema.Vurgu) { Kucuk = true, Margin = new Padding(0) };
+        karsilastir.Click += async (_, _) => await Karsilastir();
         deney.Controls.Add(karsilastir);
-        var disa = Tema.Dugme("Ölçümleri dışa aktar"); disa.Click += (_, _) => OlcumleriDisaAktar();
-        var klasor = Tema.Dugme("Ölçüm klasörünü aç"); klasor.Click += (_, _) => KlasoruAc(OlcumKaydedici.VarsayilanKlasor);
-        deney.Controls.Add(disa); deney.Controls.Add(klasor);
-        _olcumDurum = Tema.Etiket("", Tema.Kucuk, Tema.MetinSoluk);
+        new ToolTip().SetToolTip(karsilastir, "FindFirstFileExW · NtQueryDirectoryFile · .NET EnumerateFiles: ısınma turu + N tur, aynı klasörde.");
+        _olcumDurum = new Label { AutoSize = true, Font = Tema.Kucuk, ForeColor = Tema.MetinSoluk, Margin = Tema.O(10, 8, 0, 0) };
         deney.Controls.Add(_olcumDurum);
 
-        _tekrarListe = Tema.Liste(("Deney", 330), ("n", 40), ("Dosya", 80), ("Süre (ms)", 150), ("Kernel (ms)", 140), ("User (ms)", 140), ("Kernel %", 110), ("Bağlam değişimi", 150), ("API", 90));
+        _tekrarListe = Tema.Liste(("Deney", 300), ("n", 40), ("Dosya", 76), ("Süre (ms)", 130), ("Kernel (ms)", 120), ("User (ms)", 120), ("Kernel %", 90), ("Bağlam değişimi", 130), ("API", 84));
+        _tekrarListe.KalinSutun = 0;
+        // Dar pencerede önce deney adı ve ikincil sütunlar daralır; süre ve kernel payı okunur kalır
+        _tekrarListe.DaraltmaSirasi = new[] { 0, 5, 4, 2, 8, 7, 3 };
+        _tekrarListe.EnAzGenislik = new() { [0] = 110, [1] = 36, [2] = 56, [3] = 104, [4] = 70, [5] = 64, [6] = 70, [7] = 76, [8] = 50 };
+        _tekrarListe.BosMesaj = "Henüz deney yok";
+        _tekrarListe.BosAciklama = "Isınma turu + N tekrar; ortalama ± standart sapma.";
         _olcumGrafik = new CubukGrafik { Dock = DockStyle.Fill };
-        var altBolme = Bol(KartPanel(_tekrarListe), KartPanel(_olcumGrafik), yanYana: true, yuzdeA: 55);
-        var altPanel = new Panel { Dock = DockStyle.Fill };
-        altPanel.Controls.Add(altBolme);
-        altPanel.Controls.Add(deney);
-        altPanel.Controls.Add(new Label { Text = "Deneyler (ısınma turu + N tekrar, ortalama ± std. sapma)", Font = Tema.Bolum, Dock = DockStyle.Top, Height = 30 });
+        var altBolme = Bol(ListeKarti(_tekrarListe), KartPanel(_olcumGrafik), yanYana: true, yuzdeA: 66);
+        var deneyKarti = new Kart { Dock = DockStyle.Fill, Padding = Tema.O(16, 12, 16, 12), BackColor = Tema.Kart };
+        var deneyUst = new Panel { Dock = DockStyle.Top, Height = Tema.O(42), BackColor = Tema.Kart };
+        deneyUst.Controls.Add(new Label { Text = "Deneyler", Font = Tema.Bolum, ForeColor = Tema.MetinKoyu, AutoSize = true, Location = new Point(0, Tema.O(6)) });
+        deneyUst.Controls.Add(deney);
+        deneyUst.Resize += (_, _) => deney.Location = new Point(Math.Max(Tema.O(100), deneyUst.Width - deney.Width), 0);
+        // Deney sonuçları (tablo + grafik) kartın içinde, gri zeminli alt bölmede
+        altBolme.BackColor = Tema.Kart;
+        foreach (Control c in altBolme.Controls) if (c is Kart k) k.KenarRengi = Tema.Cizgi;
+        deneyKarti.Controls.Add(altBolme);
+        deneyKarti.Controls.Add(deneyUst);
 
-        var dikey = Bol(ustBolme, altPanel, yanYana: false, yuzdeA: 45);
-
-        var orta = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 6, 0, 0) };
-        orta.Controls.Add(dikey);
-        sekme.Controls.Add(orta);
-        sekme.Controls.Add(bilgi);
-        return sekme;
+        var dikey = Bol(ustBolme, deneyKarti, yanYana: false, yuzdeA: 42);
+        sayfa.Govde.Controls.Add(dikey);
+        sayfa.Govde.Controls.Add(Bosluk(14));
+        sayfa.Govde.Controls.Add(KartSirasi(_kartSure, _kartKernel, _kartUser, _kartBaglam, _kartApi));
+        return sayfa;
     }
 
     /// <summary>Herhangi bir işlemin ölçümünü sekmeye yazar (tarama, taşıma, alan analizi...).</summary>
     private void OlcumGoster(string ad, SurecFarki o, long adet)
     {
         _sonOlcumAdi = ad; _sonOlcum = o; _sonOlcumAdet = adet;
-        _olcumBaslik.Text = "Son işlem: " + ad;
+        double cpu = o.KernelMs + o.UserMs;
+        _kartSure.Deger = Bicim.Ondalik(o.DuvarMs, 0) + " ms";
+        _kartSure.Alt = "son işlem: " + ad;
+        _kartKernel.Deger = Bicim.Ondalik(o.KernelMs, 0) + " ms";
+        _kartKernel.Alt = "CPU'nun %" + Bicim.Ondalik(cpu > 0 ? 100 * o.KernelMs / cpu : 0, 0) + "'i";
+        _kartUser.Deger = Bicim.Ondalik(o.UserMs, 0) + " ms";
+        _kartUser.Alt = o.DuvarMs > 0 ? "CPU / duvar: %" + Bicim.Ondalik(100 * cpu / o.DuvarMs, 0) : "";
+        _kartBaglam.Deger = Bicim.Sayi(o.BaglamDegisimi);
+        _kartApi.Deger = Bicim.Sayi(o.ToplamApi);
+        _kartApi.Alt = Bicim.Sayi(adet) + " dosya işlendi";
         _olcumListe.BeginUpdate(); _olcumListe.Items.Clear();
         void S(string a, string d) => _olcumListe.Items.Add(new ListViewItem(new[] { a, d }));
         S("İşlenen dosya", Bicim.Sayi(adet));
@@ -110,14 +140,15 @@ public sealed partial class AnaForm
         _apiListe.BeginUpdate(); _apiListe.Items.Clear();
         int i = 0;
         foreach (var (api, n) in o.ApiCagrilari.Take(12))
-            _apiListe.Items.Add(new ListViewItem(new[] { (++i).ToString(), api, Bicim.Sayi(n), ApiSayaci.YolunuGetir(api) }) { ForeColor = i <= 10 ? Tema.MetinKoyu : Tema.MetinSoluk });
+            _apiListe.Items.Add(new ListViewItem(new[] { (++i).ToString(), api, Bicim.Sayi(n), ApiSayaci.YolunuGetir(api) }) { ForeColor = i <= 10 ? Tema.MetinKoyu : Tema.MetinSoluk, ToolTipText = ApiSayaci.YolunuGetir(api) });
         _apiListe.EndUpdate();
     }
 
     /// <summary>Seçili kategorileri ısınma + N kez tarar (salt okuma), ortalama ± std. sapma verir.</summary>
     private async Task TaramayiTekrarla()
     {
-        var secili = _kategoriler.Where(k => _kategoriKutulari[k.Kimlik].Checked).ToList();
+        var secili = SeciliKategoriler();
+        if (secili.Count == 0) { Bilgi("Tekrar", "Temizlik sayfasında en az bir kategori seçin."); return; }
         int n = (int)_tekrarSayisi.Value;
         var secenek = new TaramaSecenekleri { YasSaat = (double)_yasSaat.Value, DiskAlaniOlc = _diskAlaniOlc.Checked };
         var tarayici = new Tarayici(_beyazListe);
@@ -153,7 +184,7 @@ public sealed partial class AnaForm
 
     private async Task Karsilastir()
     {
-        string klasor = _karsilastirKlasor.Text.Trim();
+        string klasor = Environment.ExpandEnvironmentVariables(_karsilastirKlasor.Text.Trim());   // %TEMP% gibi gizli yazım da çalışsın
         if (!Directory.Exists(klasor)) { Bilgi("Karşılaştırma", "Klasör bulunamadı."); return; }
         int n = (int)_tekrarSayisi.Value;
         var durum = new Progress<string>(s => _olcumDurum.Text = s);

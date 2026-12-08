@@ -1,7 +1,23 @@
 // =====================================================================================
-//  AnaForm.cs — Ana pencere: üst şerit + sekmeler. (partial: her sekme ayrı dosyada)
+//  AnaForm.cs — Ana pencere: kendi başlık çubuğu + sol menü + sayfalar.
 // -------------------------------------------------------------------------------------
-//    AnaForm.cs           → pencere iskeleti, üst şerit (yetki, bütünlük düzeyi, boş alan, kutu)
+//  Pencere düzeni:
+//    ┌──────────────┬───────────────────────────────────────────────┐
+//    │ logo / ad    │ Disk Temizleyici › Temizlik          –  □  ✕  │  ← BaslikCubugu
+//    │ TEMİZLİK     ├───────────────────────────────────────────────┤
+//    │  Temizlik    │  Sayfa başlığı                  [işlemler]    │
+//    │  Kilitli  ①  │  açıklama                                     │
+//    │  Kuyruk      │                                               │
+//    │ ANALİZ       │      (sayfanın içeriği)                       │
+//    │  Alan        │                                               │
+//    │  Ölçümler    │                                               │
+//    │  Hakkında    │                                               │
+//    │ [sistem kartı]│                                              │
+//    └──────────────┴───────────────────────────────────────────────┘
+//
+//  Dosyalar (partial class — her sayfa ayrı dosyada):
+//    AnaForm.cs           → pencere iskeleti, menü, başlık çubuğu, sistem kartı, tema, animasyonlar
+//    AnaForm.GenelBakis.cs→ açılış sayfası: disk, kutu, kuyruk, son tarama özeti
 //    AnaForm.Temizlik.cs  → tara → önizle → onayla → kutuya taşı (ÇEKİRDEK)
 //    AnaForm.Kilit.cs     → kilitli dosyalar, Restart Manager, yeniden başlatmada sil (B1–B3)
 //    AnaForm.Kuyruk.cs    → PendingFileRenameOperations görüntüleyici (B3)
@@ -14,6 +30,8 @@
 // =====================================================================================
 
 using System.Diagnostics;
+using System.Runtime.InteropServices;
+using DiskTemizleyici.Native;
 using DiskTemizleyici.Olcum;
 using DiskTemizleyici.Silme;
 using DiskTemizleyici.Yardimci;
@@ -23,92 +41,176 @@ namespace DiskTemizleyici.Arayuz;
 public sealed partial class AnaForm : Form
 {
     private readonly YetkiBilgisi _yetki = YetkiBilgisi.Oku();
-    private readonly TabControl _sekmeler = new();
-    private Label _ustYetki = null!, _ustButunluk = null!, _ustDisk = null!, _ustKutu = null!;
-    private ProgressBar _ustDiskCubuk = null!;
+    private readonly Panel _icerik = new() { Dock = DockStyle.Fill, BackColor = Tema.Arkaplan };
+    private readonly BaslikCubugu _baslikCubugu = new();
+    private readonly Dictionary<Sayfa, MenuOgesi> _menu = new();
+    private readonly SistemKarti _sistemKarti = new();
+    private readonly ToolTip _sistemKartiIpucu = new();
+    private PencereDugmesi _buyutDugmesi = null!;
+    private Sayfa? _aktifSayfa;
+
+    // Sayfalar (başka sayfalardan geçiş için alan olarak tutulur)
+    private Sayfa _temizlikSayfasi = null!, _kilitSayfasi = null!, _kuyrukSayfasi = null!, _alanSayfasi = null!, _olcumSayfasi = null!, _hakkindaSayfasi = null!;
+    private MenuOgesi _kilitMenu = null!;
 
     public AnaForm()
     {
-        Text = "Disk Temizleyici — BMU1301 · No 064 · Kilitli Dosya ve Yeniden Başlatmada Silme" + (_yetki.Yonetici ? "  [Yönetici]" : "");
-        AutoScaleMode = AutoScaleMode.Dpi;
+        Text = "Disk Temizleyici" + (_yetki.Yonetici ? " (Yönetici)" : "");
+        AutoScaleMode = AutoScaleMode.None;      // ölçekleme Tema.O() ile elle yapılır
         Font = Tema.Normal;
         BackColor = Tema.Arkaplan;
-        MinimumSize = new Size(1100, 700);
-        Size = new Size(1360, 860);
         StartPosition = FormStartPosition.CenterScreen;
-        Icon = SystemIcons.Application;
+        Icon = UygulamaSimgesi.Al();
+        // Pencere ekranı kaplamaz: çalışma alanının ~%82'si kadar açılır, etrafında masaüstü görünür.
+        // (Büyüt düğmesi, çift tık ya da Aero Snap ile tam ekran yapılabilir.)
+        var ekran = Screen.PrimaryScreen?.WorkingArea ?? new Rectangle(0, 0, 1600, 900);
+        MinimumSize = new Size(Math.Min(Tema.O(980), ekran.Width), Math.Min(Tema.O(640), ekran.Height));
+        Size = new Size(Math.Max(MinimumSize.Width, Math.Min(Tema.O(1280), (int)(ekran.Width * 0.82))),
+                        Math.Max(MinimumSize.Height, Math.Min(Tema.O(780), (int)(ekran.Height * 0.84))));
+        DoubleBuffered = true;
+        Opacity = 0;    // açılış animasyonu: OnShown'da yumuşakça belirir
 
-        _sekmeler.Dock = DockStyle.Fill;
-        _sekmeler.Font = Tema.Kalin;
-        _sekmeler.Padding = new Point(16, 6);
-        _sekmeler.TabPages.Add(TemizlikSekmesi());
-        _sekmeler.TabPages.Add(KilitSekmesi());
-        _sekmeler.TabPages.Add(KuyrukSekmesi());
-        _sekmeler.TabPages.Add(AlanSekmesi());
-        _sekmeler.TabPages.Add(OlcumSekmesi());
-        _sekmeler.TabPages.Add(HakkindaSekmesi());
-        _sekmeler.SelectedIndexChanged += (_, _) => { if (_sekmeler.SelectedTab == _kuyrukSekmesi) KuyruguYenile(); };
+        // ---- Sağ taraf: başlık çubuğu + sayfa alanı ----
+        _baslikCubugu.Controls.Add(ModAnahtariOlustur());   // [Demo | Bu bilgisayar] — önce eklenen, pencere düğmelerinin solunda durur
+        foreach (var islem in new[] { PencereIslemi.Tema, PencereIslemi.Kucult, PencereIslemi.Buyut, PencereIslemi.Kapat })   // Dock=Right: son eklenen en sağda
+        {
+            var d = new PencereDugmesi(islem);
+            if (islem == PencereIslemi.Buyut) _buyutDugmesi = d;
+            if (islem == PencereIslemi.Tema) _temaDugmesi = d;
+            _baslikCubugu.Controls.Add(d);
+        }
+        _temaIpucu.SetToolTip(_temaDugmesi, Tema.Karanlik ? "Açık temaya geç" : "Karanlık temaya geç");
+        var sag = new Panel { Dock = DockStyle.Fill, BackColor = Tema.Arkaplan };
+        sag.Controls.Add(_icerik);
+        sag.Controls.Add(_baslikCubugu);
 
-        Controls.Add(_sekmeler);
-        Controls.Add(UstSerit());
-        Shown += (_, _) => UstSeridiGuncelle();
+        // ---- Sayfalar ----
+        _genelSayfa = GenelBakisSayfasi();
+        _temizlikSayfasi = TemizlikSayfasi();
+        _kilitSayfasi = KilitSayfasi();
+        _kuyrukSayfasi = KuyrukSayfasi();
+        _alanSayfasi = AlanSayfasi();
+        _olcumSayfasi = OlcumSayfasi();
+        var hakkinda = _hakkindaSayfasi = HakkindaSayfasi();
+
+        // ---- Sol menü ----
+        var menu = new Panel { Dock = DockStyle.Left, Width = Tema.O(240), BackColor = Tema.Menu, Padding = Tema.O(0, 0, 0, 0) };
+        var ogeler = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = Tema.Menu, Padding = Tema.O(0, 4, 0, 0) };
+        void Bolum(string ad) => ogeler.Controls.Add(new Label
+        {
+            Text = ad, Font = Tema.KucukKalin, ForeColor = Tema.MenuBolum, AutoSize = false,
+            Size = new Size(Tema.O(240), Tema.O(34)), TextAlign = ContentAlignment.BottomLeft, Padding = Tema.O(26, 0, 0, 6), Margin = new Padding(0),
+        });
+        MenuOgesi Oge(Sayfa s, string simge)
+        {
+            var o = new MenuOgesi(s.Ad, simge) { Width = Tema.O(240) };
+            o.Click += (_, _) => SayfaGoster(s);
+            _menu[s] = o;
+            ogeler.Controls.Add(o);
+            return o;
+        }
+        Bolum("GENEL");
+        Oge(_genelSayfa, Tema.Simge.Ev);
+        Bolum("TEMİZLİK");
+        Oge(_temizlikSayfasi, Tema.Simge.Cop);
+        _kilitMenu = Oge(_kilitSayfasi, Tema.Simge.Kilit);
+        Oge(_kuyrukSayfasi, Tema.Simge.Yenile);
+        Bolum("ANALİZ");
+        Oge(_alanSayfasi, Tema.Simge.Disk);
+        Oge(_olcumSayfasi, Tema.Simge.Grafik);
+        Oge(hakkinda, Tema.Simge.Bilgi);
+
+        var kartKabi = new Panel { Dock = DockStyle.Bottom, Height = Tema.O(166 + 18), Padding = Tema.O(14, 0, 14, 18), BackColor = Tema.Menu };
+        kartKabi.Controls.Add(_sistemKarti);
+        _sistemKarti.Dugme.Click += (_, _) => YoneticiOlarakYenidenBaslat();
+        _sistemKarti.Dugme.Enabled = !_yetki.Yonetici;
+        if (_yetki.Yonetici) _sistemKarti.Dugme.Text = "Yönetici olarak çalışıyor";
+        new ToolTip().SetToolTip(_sistemKarti.Dugme, "UAC onay penceresi açılır (Verb = \"runas\"). Onay verilirse program High bütünlük düzeyinde yeniden açılır.");
+
+        menu.Controls.Add(ogeler);
+        menu.Controls.Add(kartKabi);
+        menu.Controls.Add(new MenuBasligi());
+
+        foreach (var s in new[] { _genelSayfa, _temizlikSayfasi, _kilitSayfasi, _kuyrukSayfasi, _alanSayfasi, _olcumSayfasi, hakkinda })
+        {
+            s.Visible = false;
+            _icerik.Controls.Add(s);
+        }
+
+        Controls.Add(sag);
+        Controls.Add(menu);
+        ModGorunumunuUygula();
+        SayfaGoster(_genelSayfa);
+        Shown += (_, _) => { UstSeridiGuncelle(); AcilisAnimasyonu(); };
+    }
+
+    /// <summary>Açılış: pencere 18 px aşağıdan yukarı kayarak ve saydamdan opağa geçerek belirir (~300 ms).</summary>
+    private void AcilisAnimasyonu()
+    {
+        int hedefY = Top;
+        Top = hedefY + Tema.O(18);
+        Animasyon.Baslat(320, o =>
+        {
+            Opacity = Math.Min(1.0, o * 1.15);
+            Top = hedefY + (int)Math.Round(Tema.O(18) * (1 - o));
+        }, () => { Opacity = 1; Top = hedefY; });
     }
 
     // ---------------------------------------------------------------------------------
-    //  ÜST ŞERİT: kim olarak çalışıyorum (C3) + disk durumu
+    //  Açık ↔ karanlık tema (başlık çubuğundaki ay/güneş düğmesi)
     // ---------------------------------------------------------------------------------
-    private Control UstSerit()
+    private PencereDugmesi _temaDugmesi = null!;
+    private readonly ToolTip _temaIpucu = new();
+
+    /// <summary>Temayı değiştirir: eski görüntü perde olarak kalır, altta renkler çevrilir, perde solar.</summary>
+    public void TemaDegistir()
     {
-        // Sütunlar: başlık (sabit) | 4 bilgi kartı (eşit paylaşır) | yönetici düğmesi (kendi boyu)
-        var serit = new TableLayoutPanel { Dock = DockStyle.Top, Height = 88, BackColor = Tema.Lacivert, ColumnCount = 6, RowCount = 1, Padding = new Padding(18, 10, 14, 10) };
-        serit.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 250));
-        for (int i = 0; i < 4; i++) serit.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
-        serit.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-
-        var baslik = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, Dock = DockStyle.Fill, BackColor = Color.Transparent, WrapContents = false };
-        baslik.Controls.Add(new Label { Text = "Disk Temizleyici", Font = Tema.Baslik, ForeColor = Color.White, AutoSize = true, Margin = new Padding(0) });
-        baslik.Controls.Add(new Label { Text = "BMU1301 · No 064 · Windows", Font = Tema.AltBaslik, ForeColor = Color.FromArgb(190, 200, 220), AutoSize = true, Margin = new Padding(2, 2, 0, 0) });
-        serit.Controls.Add(baslik, 0, 0);
-
-        _ustYetki = UstKart(serit, 1, "KULLANICI YETKİSİ");
-        _ustButunluk = UstKart(serit, 2, "BÜTÜNLÜK DÜZEYİ");
-        _ustDisk = UstKart(serit, 3, "C: BOŞ ALAN");
-        _ustDiskCubuk = new ProgressBar { Height = 6, Dock = DockStyle.Bottom, Style = ProgressBarStyle.Continuous };
-        _ustDisk.Parent!.Controls.Add(_ustDiskCubuk);
-        _ustKutu = UstKart(serit, 4, "GERİ DÖN. KUTUSU");
-
-        var yonetici = Tema.Dugme(_yetki.Yonetici ? "Yönetici olarak çalışıyor" : "Yönetici olarak yeniden başlat", birincil: true, renk: Tema.Turuncu);
-        yonetici.Image = Tema.Kalkan;
-        yonetici.TextImageRelation = TextImageRelation.ImageBeforeText;
-        yonetici.Anchor = AnchorStyles.Right;
-        yonetici.Enabled = !_yetki.Yonetici;
-        yonetici.Click += (_, _) => YoneticiOlarakYenidenBaslat();
-        new ToolTip().SetToolTip(yonetici, "UAC onay penceresi açılır (Verb = \"runas\"). Onay verilirse program High bütünlük düzeyinde yeniden açılır.");
-        serit.Controls.Add(yonetici, 5, 0);
-        return serit;
+        var perde = GecisPerdesi.Ort(this);
+        var eski = Tema.P;
+        Tema.Karanlik = !Tema.Karanlik;
+        TemaGecisi.Uygula(this, eski, Tema.P);
+        HakkindaMetniniYaz();
+        GorunumApi.PencereTemasi(Handle, Tema.Karanlik, Tema.Karanlik ? Tema.MenuCizgi : Tema.Cizgi);
+        _temaIpucu.SetToolTip(_temaDugmesi, Tema.Karanlik ? "Açık temaya geç" : "Karanlık temaya geç");
+        Ayarlar.Kaydet();
+        Update();
+        perde?.Kaldir(320);
+        Gunlukci.Yaz("Tema: " + (Tema.Karanlik ? "karanlık" : "açık"));
     }
 
-    private static Label UstKart(TableLayoutPanel serit, int sutun, string baslik)
+    // ---------------------------------------------------------------------------------
+    //  Sayfa geçişi
+    // ---------------------------------------------------------------------------------
+    private void SayfaGoster(Sayfa s)
     {
-        var kart = new Panel { Dock = DockStyle.Fill, BackColor = Tema.LacivertAcik, Margin = new Padding(6, 2, 6, 2), Padding = new Padding(10, 6, 10, 6) };
-        var deger = new Label { Dock = DockStyle.Fill, ForeColor = Color.White, Font = Tema.Kalin, Text = "…" };
-        kart.Controls.Add(deger);
-        kart.Controls.Add(new Label { Dock = DockStyle.Top, Height = 18, Text = baslik, ForeColor = Color.FromArgb(160, 175, 205), Font = Tema.Kucuk });
-        serit.Controls.Add(kart, sutun, 0);
-        return deger;
+        if (_aktifSayfa == s) return;
+        // Eski sayfanın görüntüsü perde olarak kalır ve yenisinin üstünde solar (bkz. GecisPerdesi.cs)
+        var perde = _aktifSayfa != null ? GecisPerdesi.Ort(_icerik) : null;
+        _icerik.SuspendLayout();
+        s.Visible = true;          // önce yenisi görünür olsun (titreme olmasın)
+        s.BringToFront();
+        if (_aktifSayfa != null) _aktifSayfa.Visible = false;
+        _icerik.ResumeLayout();
+        _aktifSayfa = s;
+        foreach (var (sayfa, oge) in _menu) oge.Secili = sayfa == s;
+        _baslikCubugu.Konum = s.Ad;
+        if (perde != null) { _icerik.Update(); perde.Kaldir(180); }
     }
 
-    /// <summary>Üst şeritteki değerleri yeniden ölçer (işlemlerden sonra çağrılır).</summary>
+    /// <summary>Sol alttaki sistem kartındaki değerleri yeniden ölçer (işlemlerden sonra çağrılır).</summary>
     private void UstSeridiGuncelle()
     {
-        _ustYetki.Text = _yetki.RolAdi + "\n" + _yetki.KullaniciAdi.Split('\\')[^1];   // "BILGISAYAR\ad" → "ad"
-        _ustYetki.ForeColor = _yetki.Yonetici ? Color.FromArgb(255, 200, 120) : Color.White;
-        _ustButunluk.Text = _yetki.ButunlukAdi + "\n" + _yetki.YukseltmeTuruAdi.Split(' ')[0];
+        _sistemKarti.Rol = _yetki.RolAdi;
+        _sistemKarti.Yonetici = _yetki.Yonetici;
+        _sistemKarti.Ayrinti = _yetki.ButunlukAdi + " · " + _yetki.YukseltmeTuruAdi.Split(' ')[0];
         long bos = KutuBilgisi.BosAlan(), toplam = KutuBilgisi.ToplamAlan();
-        _ustDisk.Text = $"{Bicim.Boyut(bos)} / {Bicim.Boyut(toplam)}";
-        if (toplam > 0) _ustDiskCubuk.Value = (int)Math.Clamp(100 - 100.0 * bos / toplam, 0, 100);
+        _sistemKarti.BosAlanMetni = bos < 0 ? "okunamadı" : Bicim.Boyut(bos) + " boş";
+        _sistemKarti.Doluluk = toplam > 0 ? 1 - (double)bos / toplam : 0;
         var (kb, ka) = KutuBilgisi.Kutu();
-        _ustKutu.Text = kb < 0 ? "okunamadı" : $"{Bicim.Boyut(kb)}\n{Bicim.Sayi(ka)} öğe";
+        _sistemKarti.KutuMetni = kb < 0 ? "okunamadı" : Bicim.Boyut(kb);
+        _sistemKartiIpucu.SetToolTip(_sistemKarti, kb < 0 ? "" : $"Geri Dönüşüm Kutusu (C:): {Bicim.Boyut(kb)}, {Bicim.Sayi(ka)} öğe · SHQueryRecycleBinW");
+        _sistemKarti.Invalidate();
+        _kilitMenu.Rozet = _tumDosyalar.Count(d => d.Durum == Tarama.DosyaDurumu.Kilitli);
     }
 
     /// <summary>
@@ -126,32 +228,105 @@ public sealed partial class AnaForm : Form
         }
         catch (System.ComponentModel.Win32Exception e) when (e.NativeErrorCode == 1223)
         {
-            MessageBox.Show(this, "UAC onayı verilmedi (ERROR_CANCELLED, 1223). Program standart yetkiyle çalışmaya devam ediyor.",
-                "Yükseltme iptal edildi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            Bilgi("Yükseltme iptal edildi", "UAC onayı verilmedi (ERROR_CANCELLED, 1223). Program standart yetkiyle çalışmaya devam ediyor.", BildirimTuru.Uyari);
         }
+    }
+
+    // ---------------------------------------------------------------------------------
+    //  KENDİ BAŞLIK ÇUBUĞUMUZ (bkz. Native/PencereApi.cs)
+    // ---------------------------------------------------------------------------------
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        PencereApi.KoseleriYuvarla(Handle);
+        GorunumApi.PencereTemasi(Handle, Tema.Karanlik, Tema.Karanlik ? Tema.MenuCizgi : Tema.Cizgi);
+        PencereApi.CerceveyiYenile(Handle);      // WM_NCCALCSIZE'ı hemen tetikle
+        BeginInvoke(() => TemaGecisi.YerlesikDenetimler(this));   // liste/metin kutularının kaydırma çubukları temaya uysun
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == PencereApi.WM_NCCALCSIZE && m.WParam != IntPtr.Zero)
+        {
+            // Windows standart çerçeveyi hesaplasın; sonra yalnız ÜST kenarı eski yerine
+            // geri koyarız → başlık çubuğu kalkar, yan/alt boyutlandırma kenarları kalır.
+            var p = Marshal.PtrToStructure<PencereApi.NCCALCSIZE_PARAMS>(m.LParam);
+            int eskiUst = p.rgrc0.Top, eskiSol = p.rgrc0.Left;
+            base.WndProc(ref m);
+            p = Marshal.PtrToStructure<PencereApi.NCCALCSIZE_PARAMS>(m.LParam);
+            // Büyütülmüş pencere ekranın dışına çerçeve kalınlığı kadar taşar; üstten de o
+            // kadar içeri al (yoksa üstteki birkaç piksel ekran dışında kalır).
+            p.rgrc0.Top = eskiUst + (WindowState == FormWindowState.Maximized ? p.rgrc0.Left - eskiSol : 0);
+            Marshal.StructureToPtr(p, m.LParam, false);
+            m.Result = IntPtr.Zero;
+            return;
+        }
+
+        if (m.Msg == PencereApi.WM_NCHITTEST)
+        {
+            base.WndProc(ref m);
+            if ((int)m.Result != PencereApi.HTCLIENT) return;
+            var nokta = PointToClient(new Point(unchecked((short)(long)m.LParam), unchecked((short)((long)m.LParam >> 16))));
+            if (WindowState != FormWindowState.Maximized && nokta.Y < Tema.O(6))
+            {
+                // Üst kenar: yukarıdan boyutlandırma (köşelerde çapraz)
+                m.Result = (IntPtr)(nokta.X < Tema.O(12) ? PencereApi.HTTOPLEFT : nokta.X > ClientSize.Width - Tema.O(12) ? PencereApi.HTTOPRIGHT : PencereApi.HTTOP);
+                return;
+            }
+            // Buraya yalnız "saydam" alanlardan (başlık çubuğu, menü başlığı) gelinir → sürükle
+            if (nokta.Y < Tema.O(92)) m.Result = (IntPtr)PencereApi.HTCAPTION;
+            return;
+        }
+        base.WndProc(ref m);
+    }
+
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        _buyutDugmesi?.Invalidate();    // büyüt ↔ geri yükle simgesi
     }
 
     // ---------------------------------------------------------------------------------
     //  Ortak yardımcılar
     // ---------------------------------------------------------------------------------
 
-    private static TabPage Sekme(string baslik) => new(baslik) { BackColor = Tema.Arkaplan, Padding = new Padding(12), Font = Tema.Normal };
-
-    /// <summary>Beyaz arka planlı, ince kenarlı kart (içine liste vb. konur).</summary>
-    private static Panel KartPanel(Control icerik, DockStyle dock = DockStyle.Fill)
+    /// <summary>
+    /// Beyaz, yuvarlak köşeli kart; içine bir kontrol koyar. Başlık verilirse üstte kalın yazı,
+    /// sagUst verilirse başlığın sağında (düğmeler vb.). liste = true: içerik kartın kenarına
+    /// kadar uzanır (tablolar için), yalnız başlık içeriden başlar.
+    /// </summary>
+    private static Kart KartPanel(Control icerik, string? baslik = null, Control? sagUst = null, bool liste = false)
     {
-        var p = new Panel { Dock = dock, BackColor = Tema.Kart, Padding = new Padding(1) };
-        p.Paint += (_, e) => { using var k = new Pen(Tema.Cizgi); e.Graphics.DrawRectangle(k, 0, 0, p.Width - 1, p.Height - 1); };
+        int ic = Tema.O(16);
+        var k = new Kart { Dock = DockStyle.Fill, Padding = liste ? new Padding(1, Tema.O(baslik != null || sagUst != null ? 10 : 4), 1, Tema.O(8)) : Tema.O(16, 12, 16, 12) };
         icerik.Dock = DockStyle.Fill;
-        p.Controls.Add(icerik);
-        return p;
+        k.Controls.Add(icerik);
+        if (baslik != null || sagUst != null)
+        {
+            int x = liste ? ic : 0;
+            var ust = new Panel { Dock = DockStyle.Top, Height = Tema.O(42), BackColor = Tema.Kart };
+            if (baslik != null) ust.Controls.Add(new Label { Text = baslik, Font = Tema.Bolum, ForeColor = Tema.MetinKoyu, AutoSize = true, Location = new Point(x, Tema.O(6)) });
+            if (sagUst != null)
+            {
+                ust.Controls.Add(sagUst);
+                void Yerlestir() => sagUst.Location = new Point(ust.Width - sagUst.Width - x, Math.Max(0, (ust.Height - Tema.O(8) - sagUst.Height) / 2));
+                ust.Resize += (_, _) => Yerlestir();
+                sagUst.SizeChanged += (_, _) => Yerlestir();
+            }
+            k.Controls.Add(ust);
+        }
+        return k;
     }
+
+    /// <summary>Tablo kartı: liste, ince kaydırma çubuklu bir kaba konur (bkz. InceKaydirma.cs).</summary>
+    private static Kart ListeKarti(Control liste, string? baslik = null, Control? sagUst = null) =>
+        KartPanel(liste is ListView ? new InceKaydirma(liste) : liste, baslik, sagUst, liste: true);
 
     /// <summary>
     /// İki kontrolü yüzde oranıyla yan yana (ya da alt alta) yerleştirir. SplitContainer yerine
     /// TableLayoutPanel kullanılır: oran pencere boyutundan bağımsız olarak hep korunur.
     /// </summary>
-    private static TableLayoutPanel Bol(Control a, Control b, bool yanYana, float yuzdeA, int bosluk = 8)
+    private static TableLayoutPanel Bol(Control a, Control b, bool yanYana, float yuzdeA, int bosluk = 14)
     {
         var t = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = yanYana ? 2 : 1, RowCount = yanYana ? 1 : 2, BackColor = Tema.Arkaplan, Margin = new Padding(0) };
         if (yanYana)
@@ -166,28 +341,45 @@ public sealed partial class AnaForm : Form
             t.RowStyles.Add(new RowStyle(SizeType.Percent, 100 - yuzdeA));
             t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         }
+        int y = Tema.O(bosluk) / 2;
         a.Dock = b.Dock = DockStyle.Fill;
-        a.Margin = yanYana ? new Padding(0, 0, bosluk / 2, 0) : new Padding(0, 0, 0, bosluk / 2);
-        b.Margin = yanYana ? new Padding(bosluk / 2, 0, 0, 0) : new Padding(0, bosluk / 2, 0, 0);
+        a.Margin = yanYana ? new Padding(0, 0, y, 0) : new Padding(0, 0, 0, y);
+        b.Margin = yanYana ? new Padding(y, 0, 0, 0) : new Padding(0, y, 0, 0);
         t.Controls.Add(a, 0, 0);
         t.Controls.Add(b, yanYana ? 1 : 0, yanYana ? 0 : 1);
         return t;
     }
 
-    /// <summary>Başlıklı kart: üstte kalın başlık, altında içerik.</summary>
-    private static Panel BaslikliKart(string baslik, Control icerik)
+    /// <summary>İstatistik kartlarını eşit genişlikte yan yana dizer.</summary>
+    private static TableLayoutPanel KartSirasi(params IstatistikKarti[] kartlar)
     {
-        var p = new Panel { Dock = DockStyle.Fill, BackColor = Tema.Arkaplan };
-        p.Controls.Add(KartPanel(icerik));
-        p.Controls.Add(new Label { Text = baslik, Font = Tema.Bolum, Dock = DockStyle.Top, Height = 30, ForeColor = Tema.MetinKoyu });
-        return p;
+        var t = new TableLayoutPanel { Dock = DockStyle.Top, Height = Tema.O(96), ColumnCount = kartlar.Length, RowCount = 1, BackColor = Tema.Arkaplan, Margin = new Padding(0) };
+        for (int i = 0; i < kartlar.Length; i++)
+        {
+            t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / kartlar.Length));
+            kartlar[i].Dock = DockStyle.Fill;
+            kartlar[i].Margin = new Padding(i == 0 ? 0 : Tema.O(6), 0, i == kartlar.Length - 1 ? 0 : Tema.O(6), 0);
+            t.Controls.Add(kartlar[i], i, 0);
+        }
+        return t;
     }
 
-    private void Bilgi(string baslik, string metin) => MessageBox.Show(this, metin, baslik, MessageBoxButtons.OK, MessageBoxIcon.Information);
+    /// <summary>Dock = Top kontrollerin arasına dikey boşluk.</summary>
+    private static Panel Bosluk(int px = 14) => new() { Dock = DockStyle.Top, Height = Tema.O(px), BackColor = Tema.Arkaplan };
+
+    /// <summary>Yalnız bilgi veren mesaj: pencereyi kilitleyen kutu yerine sağ altta bildirim balonu (bkz. Bildirim.cs).</summary>
+    private void Bilgi(string baslik, string metin, BildirimTuru tur = BildirimTuru.Bilgi) => Bildirim.Goster(this, baslik, metin, tur);
 
     private static void KlasoruAc(string yol)
     {
         Directory.CreateDirectory(yol);
         Process.Start(new ProcessStartInfo("explorer.exe", $"\"{yol}\"") { UseShellExecute = true });
     }
+
+    // ---------------------------------------------------------------------------------
+    //  Görev çubuğu ilerlemesi (uzun işler sürerken simgenin altında çubuk dolar)
+    // ---------------------------------------------------------------------------------
+    private void GorevCubuguBelirsiz() => GorevCubugu.DurumAyarla(Handle, GorevCubugu.Durum.Belirsiz);
+    private void GorevCubuguDeger(long n, long toplam) { GorevCubugu.DurumAyarla(Handle, GorevCubugu.Durum.Normal); GorevCubugu.DegerAyarla(Handle, n, toplam); }
+    private void GorevCubuguBitti() => GorevCubugu.DurumAyarla(Handle, GorevCubugu.Durum.Yok);
 }

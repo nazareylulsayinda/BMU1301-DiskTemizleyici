@@ -16,49 +16,64 @@ namespace DiskTemizleyici.Arayuz;
 
 public sealed partial class AnaForm
 {
-    private TabPage _alanSekmesi = null!;
-    private HizliListe _alanKategori = null!, _alanDosya = null!;
+    private ModernListe _alanKategori = null!, _alanDosya = null!;
     private CubukGrafik _alanGrafik = null!;
-    private Label _alanBulgu = null!;
+    private NotKarti _alanBulgu = null!;
+    private IstatistikKarti _kartMantiksal = null!, _kartDiskte = null!, _kartNaif = null!, _kartIsraf = null!;
     private AlanRaporu? _sonAlan;
 
-    private TabPage AlanSekmesi()
+    private Sayfa AlanSayfasi()
     {
-        _alanSekmesi = Sekme("  Alan Analizi  ");
-        var bilgi = Tema.BilgiKutusu(
+        var sayfa = new Sayfa("Alan analizi", "Alan analizi",
+            "Bir dosyanın boyutu ile diskte gerçekten kapladığı yer aynı değildir. Fark nereden geliyor?",
             "B4 · Her dosya CreateFileW(FILE_READ_ATTRIBUTES) ile açılır (kilitli dosyada da çalışır) ve GetFileInformationByHandleEx ile okunur: " +
             "FileStandardInfo → EndOfFile (mantıksal), AllocationSize, NumberOfLinks;  FileCompressionInfo → CompressedFileSize. " +
             "Küme boyutu GetDiskFreeSpaceW ile alınır. Küme israfı, NTFS sıkıştırması, seyrek dosya, MFT içinde duran küçük dosya ve " +
             "hard link (silmek alan açmaz) ayrı ayrı sayılır.",
-            Tema.Mor(), 84);
+            Tema.Mor);
+        var tarananlar = new ModernDugme("Taranan dosyaları analiz et", Tema.Simge.Disk, DugmeTuru.Ana, null) { Margin = Tema.O(0, 0, 8, 0) };
+        tarananlar.Click += async (_, _) => await AlanAnalizEt(false);
+        var demo = new ModernDugme("Demo klasörü (dosya dosya)", Tema.Simge.Klasor, DugmeTuru.Ikincil, null) { Margin = Tema.O(0, 0, 8, 0) };
+        demo.Click += async (_, _) => await AlanAnalizEt(true);
+        var csv = new ModernDugme("CSV", Tema.Simge.Kaydet, DugmeTuru.Ikincil, null) { Margin = new Padding(0) };
+        csv.Click += (_, _) => AlanCsv();
+        new ToolTip().SetToolTip(csv, "Kategori (ve varsa dosya) tablosunu CSV olarak Ölçümler klasörüne yazar.");
+        sayfa.SagAlan.Controls.AddRange(new Control[] { tarananlar, demo, csv });
 
-        var dugmeler = Tema.DugmeSirasi();
-        var tarananlar = Tema.Dugme("Taranan dosyaları analiz et", birincil: true); tarananlar.Click += async (_, _) => await AlanAnalizEt(false);
-        var demo = Tema.Dugme("Demo klasörünü analiz et (dosya dosya)"); demo.Click += async (_, _) => await AlanAnalizEt(true);
-        var csv = Tema.Dugme("CSV'ye aktar"); csv.Click += (_, _) => AlanCsv();
-        dugmeler.Controls.Add(tarananlar); dugmeler.Controls.Add(demo); dugmeler.Controls.Add(csv);
+        _kartMantiksal = new IstatistikKarti("Mantıksal boyut", Tema.Simge.Belge, Tema.Mavi) { Alt = "EndOfFile toplamı" };
+        _kartDiskte = new IstatistikKarti("Diskte gerçek", Tema.Simge.Disk, Tema.Vurgu) { Alt = "AllocationSize / sıkıştırılmış" };
+        _kartNaif = new IstatistikKarti("Naif tahmin", Tema.Simge.Uyari, Tema.Gri) { Alt = "her dosya ≥ 1 küme" };
+        _kartIsraf = new IstatistikKarti("Küme israfı", Tema.Simge.Kategori, Tema.Turuncu) { Alt = "son kümenin boş kalan kısmı" };
 
-        _alanKategori = Tema.Liste(("Kategori", 200), ("Dosya", 70), ("Mantıksal", 95), ("Diskte gerçek", 105), ("Naif tahmin", 100),
-            ("Küme israfı", 95), ("Sıkıştırma kazancı", 125), ("Seyrek kazancı", 110), ("MFT içi", 65), ("Sıkıştırılmış", 90),
-            ("Seyrek", 60), ("Hard link'li", 85), ("Okunamayan", 85));
-        for (int i = 1; i < _alanKategori.Columns.Count; i++) _alanKategori.Columns[i].TextAlign = HorizontalAlignment.Right;
-        _alanDosya = Tema.Liste(("Dosya", 200), ("Tür", 130), ("Mantıksal", 100), ("AllocationSize", 110), ("Diskte gerçek", 105), ("Naif tahmin", 100), ("Link", 45));
+        _alanKategori = Tema.Liste(("Kategori", 190), ("Dosya", 66), ("Mantıksal", 90), ("Diskte gerçek", 100), ("Naif tahmin", 96),
+            ("Küme israfı", 90), ("Sıkıştırma kazancı", 124), ("Seyrek kazancı", 108), ("Özel dosya sayıları", 300));
+        // Beş ayrı sayı sütunu (MFT içi, sıkıştırılmış, seyrek, hard link, okunamayan) tek sütunda: dar pencerede de sığar
+        for (int i = 1; i < _alanKategori.Columns.Count - 1; i++) _alanKategori.Columns[i].TextAlign = HorizontalAlignment.Right;
+        _alanKategori.DaraltmaSirasi = new[] { 8, 0, 6, 7, 4, 5, 3, 2, 1 };
+        _alanKategori.EnAzGenislik = new() { [0] = 120, [1] = 56, [2] = 80, [3] = 96, [4] = 88, [5] = 84, [6] = 116, [7] = 104, [8] = 200 };
+        _alanKategori.KalinSutun = 0;
+        _alanKategori.BosMesaj = "Henüz analiz yapılmadı";
+        _alanKategori.BosAciklama = "Sağ üstteki 'Taranan dosyaları analiz et' (önce Temizlik'te tarayın) ya da 'Demo klasörü' ile başlayın.";
+        _alanDosya = Tema.Liste(("Dosya", 190), ("Tür", 130), ("Mantıksal", 96), ("AllocationSize", 106), ("Diskte gerçek", 100), ("Naif tahmin", 96), ("Link", 44));
         for (int i = 2; i < _alanDosya.Columns.Count; i++) _alanDosya.Columns[i].TextAlign = HorizontalAlignment.Right;
+        _alanDosya.EtiketSutunu = 1;
+        _alanDosya.DaraltmaSirasi = new[] { 0, 1, 3, 5 };
+        _alanDosya.EnAzGenislik = new() { [0] = 100, [1] = 100, [3] = 96, [5] = 90 };
+        _alanDosya.BosMesaj = "Dosya dosya ayrıntı";
+        _alanDosya.BosAciklama = "Yalnız demo klasörü analizinde gösterilir.";
         _alanGrafik = new CubukGrafik { Dock = DockStyle.Fill };
 
-        // Üstte kategori tablosu (%40), altta solda dosya tablosu (%58) + sağda grafik.
-        var altBolme = Bol(BaslikliKart("Dosya dosya (demo klasörü)", _alanDosya), BaslikliKart("Toplamlar", _alanGrafik), yanYana: true, yuzdeA: 58);
-        var bolme = Bol(BaslikliKart("Kategori bazında", _alanKategori), altBolme, yanYana: false, yuzdeA: 40);
+        _alanBulgu = new NotKarti("Analizden sonra burada ana bulgu yazılır.", Tema.Vurgu) { Dock = DockStyle.Bottom, Simge = Tema.Simge.Bilgi };
 
-        _alanBulgu = new Label { Dock = DockStyle.Bottom, Height = 58, Font = Tema.Kalin, ForeColor = Tema.MetinKoyu, Padding = new Padding(6, 8, 6, 0), Text = "Henüz analiz yapılmadı." };
+        var altBolme = Bol(ListeKarti(_alanDosya, "Dosya dosya (demo klasörü)"), KartPanel(_alanGrafik, "Toplamlar"), yanYana: true, yuzdeA: 56);
+        var bolme = Bol(ListeKarti(_alanKategori, "Kategori bazında"), altBolme, yanYana: false, yuzdeA: 44);
 
-        var orta = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 6, 0, 0) };
-        orta.Controls.Add(bolme);
-        _alanSekmesi.Controls.Add(orta);
-        _alanSekmesi.Controls.Add(_alanBulgu);
-        _alanSekmesi.Controls.Add(dugmeler);
-        _alanSekmesi.Controls.Add(bilgi);
-        return _alanSekmesi;
+        sayfa.Govde.Controls.Add(bolme);
+        sayfa.Govde.Controls.Add(Bosluk(14).Also(p => p.Dock = DockStyle.Bottom));
+        sayfa.Govde.Controls.Add(_alanBulgu);
+        sayfa.Govde.Controls.Add(Bosluk(14));
+        sayfa.Govde.Controls.Add(KartSirasi(_kartMantiksal, _kartDiskte, _kartNaif, _kartIsraf));
+        return sayfa;
     }
 
     private async Task AlanAnalizEt(bool demo)
@@ -73,11 +88,11 @@ public sealed partial class AnaForm
         }
         else
         {
-            if (_tumDosyalar.Count == 0) { Bilgi("Alan analizi", "Önce Temizlik sekmesinde tarama yapın."); return; }
+            if (_tumDosyalar.Count == 0) { Bilgi("Alan analizi", "Önce Temizlik sayfasında tarama yapın."); return; }
             dosyalar = _tumDosyalar.Where(d => d.Durum != DosyaDurumu.Tasindi).Select(d => (d.KategoriAdi, d.TamYol, d.Oznitelikler)).ToList();
         }
 
-        _alanBulgu.Text = $"{Bicim.Sayi(dosyalar.Count)} dosya analiz ediliyor…";
+        _alanBulgu.Metin = $"{Bicim.Sayi(dosyalar.Count)} dosya analiz ediliyor…";
         _sonAlan = await Task.Run(() => AlanRaporu.Olustur(dosyalar, dosyaSatirlariniTut: demo));
         AlanGoster(_sonAlan);
         OlcumGoster(demo ? "Alan analizi (demo)" : "Alan analizi", _sonAlan.Olcum, dosyalar.Count);
@@ -91,10 +106,11 @@ public sealed partial class AnaForm
             var it = new ListViewItem(new[]
             {
                 s.Kategori, Bicim.Sayi(s.Adet), Bicim.Boyut(s.Mantiksal), Bicim.Boyut(s.Diskte), Bicim.Boyut(s.Naif), Bicim.Boyut(s.KumeIsrafi),
-                Bicim.Boyut(s.SikistirmaKazanci), Bicim.Boyut(s.SeyrekKazanci), Bicim.Sayi(s.MftIciAdet), Bicim.Sayi(s.SikistirilmisAdet),
-                Bicim.Sayi(s.SeyrekAdet), Bicim.Sayi(s.HardLinkAdet), Bicim.Sayi(s.OkunamayanAdet),
+                Bicim.Boyut(s.SikistirmaKazanci), Bicim.Boyut(s.SeyrekKazanci),
+                $"MFT içi {Bicim.Sayi(s.MftIciAdet)} · sıkıştırılmış {Bicim.Sayi(s.SikistirilmisAdet)} · seyrek {Bicim.Sayi(s.SeyrekAdet)} · " +
+                $"hard link {Bicim.Sayi(s.HardLinkAdet)} · okunamayan {Bicim.Sayi(s.OkunamayanAdet)}",
             });
-            if (ReferenceEquals(s, r.Toplam)) { it.Font = Tema.Kalin; it.BackColor = Tema.Arkaplan; }
+            if (ReferenceEquals(s, r.Toplam)) { it.Font = Tema.Kalin; it.BackColor = Tema.Zemin2; }
             _alanKategori.Items.Add(it);
         }
         _alanKategori.EndUpdate();
@@ -104,10 +120,10 @@ public sealed partial class AnaForm
         {
             var b = d.Bilgi;
             var it = new ListViewItem(new[] { Path.GetFileName(d.Yol), b.TurAdi, Bicim.Sayi(b.Mantiksal), Bicim.Sayi(b.AllocationSize), Bicim.Sayi(b.Diskte), Bicim.Sayi(b.NaifTahmin), b.LinkSayisi.ToString() });
-            it.ForeColor = b.Tur switch { AlanTuru.MftIci => Tema.Mavi, AlanTuru.Sikistirilmis => Tema.Vurgu, AlanTuru.Seyrek => Tema.Mor(), _ => b.LinkSayisi > 1 ? Tema.Turuncu : Tema.MetinKoyu };
+            // Tür sütunu renkli etiket: MFT içi mavi, sıkıştırılmış camgöbeği, seyrek mor, hard link turuncu
+            it.SubItems[1].Tag = b.Tur switch { AlanTuru.MftIci => Tema.Mavi, AlanTuru.Sikistirilmis => Tema.Vurgu, AlanTuru.Seyrek => Tema.Mor, _ => b.LinkSayisi > 1 ? Tema.Turuncu : Tema.Gri };
             _alanDosya.Items.Add(it);
         }
-        if (r.Dosyalar.Count == 0) _alanDosya.Items.Add(new ListViewItem(new[] { "(Dosya dosya ayrıntı yalnız demo klasörü analizinde gösterilir)", "", "", "", "", "", "" }) { ForeColor = Tema.MetinSoluk });
         _alanDosya.EndUpdate();
 
         var t = r.Toplam;
@@ -119,8 +135,14 @@ public sealed partial class AnaForm
             new CubukGrafik.Cubuk("Küme israfı", t.KumeIsrafi, 0, Tema.Turuncu, Bicim.Boyut(t.KumeIsrafi)),
         });
 
+        _kartMantiksal.Deger = Bicim.Boyut(t.Mantiksal);
+        _kartDiskte.Deger = Bicim.Boyut(t.Diskte);
+        _kartNaif.Deger = Bicim.Boyut(t.Naif);
+        _kartIsraf.Deger = Bicim.Boyut(t.KumeIsrafi);
+        _kartMantiksal.Alt = $"{Bicim.Sayi(t.Adet)} dosya · küme {Bicim.Sayi(r.KumeBoyutu)} B";
+        foreach (var k in new[] { _kartMantiksal, _kartDiskte, _kartNaif, _kartIsraf }) k.Invalidate();
         long naifFark = t.Naif - t.Diskte;
-        _alanBulgu.Text =
+        _alanBulgu.Metin =
             $"Bulgu: diskte gerçek {Bicim.Boyut(t.Diskte)}, mantıksal {Bicim.Boyut(t.Mantiksal)}. Naif 'her dosya ≥ 1 küme' tahmini gerçekten {Bicim.Boyut(naifFark)} " +
             $"{(naifFark >= 0 ? "FAZLA" : "eksik")}. MFT içi {Bicim.Sayi(t.MftIciAdet)} dosya (diskte 0 küme) · sıkıştırma kazancı {Bicim.Boyut(t.SikistirmaKazanci)} · " +
             $"seyrek kazancı {Bicim.Boyut(t.SeyrekKazanci)} · hard link'li {Bicim.Sayi(t.HardLinkAdet)} dosya ({Bicim.Boyut(t.HardLinkDiskte)} — tek adını silmek alan AÇMAZ).";

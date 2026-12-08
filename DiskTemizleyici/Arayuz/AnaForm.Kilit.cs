@@ -20,57 +20,107 @@ namespace DiskTemizleyici.Arayuz;
 
 public sealed partial class AnaForm
 {
-    private TabPage _kilitSekmesi = null!;
-    private HizliListe _kilitListe = null!;
+    private ModernListe _kilitListe = null!;
     private TextBox _kilitMesaj = null!;
+    private IstatistikKarti _kartKilitli = null!, _kartProcess = null!, _kartKuyrukBizim = null!;
     private readonly List<string> _ekKilitDosyalari = new();   // "Dosya ekle" ile eklenenler (yalnız sorgu)
 
     /// <summary>Kilit listesindeki bir satırın arkasındaki veri.</summary>
     private sealed record KilitSatiri(string Yol, DosyaKaydi? Kayit, TutanProcess? Process);
 
-    private TabPage KilitSekmesi()
+    private Sayfa KilitSayfasi()
     {
-        _kilitSekmesi = Sekme("  Kilitli Dosyalar  ");
-
-        var bilgi = Tema.BilgiKutusu(
+        var sayfa = new Sayfa("Kilitli dosyalar", "Kilitli dosyalar",
+            "Başka bir programın açık tuttuğu dosyalar ve onları tutan process'ler. Bu araç process'leri kapatmaz.",
             "B1 · Başka bir process dosyayı FILE_SHARE_DELETE vermeden açık tutuyorsa, silme isteği kernel'de (IoCheckShareAccess) " +
-            "reddedilir: ERROR_SHARING_VIOLATION (32).   B2 · Restart Manager (RmStartSession → RmRegisterResources → RmGetList) " +
-            "dosyayı tutan process'i bulur; bu araç process'i KAPATMAZ.   B3 · 'Yeniden başlatmada sil' MoveFileExW(DELAY_UNTIL_REBOOT) " +
+            "reddedilir: ERROR_SHARING_VIOLATION (32).\nB2 · Restart Manager (RmStartSession → RmRegisterResources → RmGetList) " +
+            "dosyayı tutan process'i bulur; bu araç process'i KAPATMAZ.\nB3 · 'Yeniden başlatmada sil' MoveFileExW(DELAY_UNTIL_REBOOT) " +
             "ile PendingFileRenameOperations kaydına girdi ekler; smss.exe bir sonraki açılışta, programlar başlamadan önce siler.",
-            Tema.Turuncu, 84);
+            Tema.Turuncu);
+        var sorgula = new ModernDugme("Yeniden sorgula", Tema.Simge.Yenile, DugmeTuru.Ana, null) { Margin = new Padding(0) };
+        sorgula.Click += async (_, _) => await KilitlileriSorgula();
+        sayfa.SagAlan.Controls.Add(sorgula);
 
-        _kilitListe = Tema.Liste(("Dosya", 380), ("Tutan process", 190), ("PID", 70), ("Uygulama türü", 190), ("Exe yolu", 300), ("Durum", 260));
+        _kartKilitli = new IstatistikKarti("Kilitli dosya", Tema.Simge.Kilit, Tema.Turuncu) { Alt = "ERROR_SHARING_VIOLATION (32)" };
+        _kartProcess = new IstatistikKarti("Tutan process", Tema.Simge.Uygulama, Tema.Mavi) { Alt = "Restart Manager · RmGetList" };
+        _kartKuyrukBizim = new IstatistikKarti("Yeniden başlatmada silinecek", Tema.Simge.Yenile, Tema.Mor) { Alt = "bu aracın kuyruk girdileri" };
+
+        _kilitListe = Tema.Liste(("Dosya", 300), ("Tutan process", 170), ("PID", 64), ("Uygulama türü", 170), ("Exe yolu", 280), ("Durum", 220));
         _kilitListe.MultiSelect = false;
+        _kilitListe.KalinSutun = 0;
+        _kilitListe.EtiketSutunu = 5;
+        // Dar pencerede önce exe yolu ve dosya yolu daralır; PID (sunumda konsoldaki PID ile karşılaştırılır) hiç kesilmez
+        _kilitListe.DaraltmaSirasi = new[] { 4, 0, 3, 5, 1 };
+        _kilitListe.EnAzGenislik = new() { [0] = 160, [1] = 110, [2] = 64, [3] = 110, [4] = 120, [5] = 110 };
+        _kilitListe.BosMesaj = "Kilitli dosya yok";
+        _kilitListe.BosAciklama = "Demo için: Temizlik → Demo verisi oluştur → Kilit tutucuyu başlat → Tara → Taşı. " +
+                                  "Ya da aşağıdaki 'Taranan dosyalarda kilit ara' / 'Dosya ekle…' ile sorgulayın.";
 
+        // Seçili satır için işlemler
         var dugmeler = Tema.DugmeSirasi();
-        var sorgula = Tema.Dugme("Kilitlileri yeniden sorgula", birincil: true); sorgula.Click += async (_, _) => await KilitlileriSorgula();
-        var ara = Tema.Dugme("Taranan dosyalarda kilit ara"); ara.Click += async (_, _) => await TaramadaKilitAra();
-        var ekle = Tema.Dugme("Dosya ekle…"); ekle.Click += async (_, _) => await DosyaEkle();
-        var goster = Tema.Dugme("Process'i göster"); goster.Click += (_, _) => ProcessiGoster();
-        var tekrar = Tema.Dugme("Kapatınca tekrar dene"); tekrar.Click += async (_, _) => await TekrarDene();
+        dugmeler.WrapContents = true;    // dar pencerede düğmeler ikinci satıra geçer (hiçbiri gizlenmez)
+        var ara = Tema.Dugme("Taranan dosyalarda kilit ara", simge: Tema.Simge.Ara); ara.Click += async (_, _) => await TaramadaKilitAra();
+        var ekle = Tema.Dugme("Dosya ekle…", simge: Tema.Simge.Ekle); ekle.Click += async (_, _) => await DosyaEkle();
+        var goster = Tema.Dugme("Process'i göster", simge: Tema.Simge.Uygulama); goster.Click += (_, _) => ProcessiGoster();
+        var tekrar = Tema.Dugme("Kapatınca tekrar dene", simge: Tema.Simge.Oynat); tekrar.Click += async (_, _) => await TekrarDene();
         var yb = Tema.YoneticiDugmesi("Yeniden başlatmada sil", Tema.Kirmizi); yb.Click += (_, _) => YenidenBaslatmadaSil();
-        var geri = Tema.YoneticiDugmesi("Bu aracın eklediği girdiyi geri al"); geri.Click += (_, _) => GirdiyiGeriAl();
-        foreach (var b in new[] { sorgula, ara, ekle, goster, tekrar, yb, geri }) dugmeler.Controls.Add(b);
+        var geri = Tema.YoneticiDugmesi("Eklenen girdiyi geri al"); geri.Click += (_, _) => GirdiyiGeriAl();
+        new ToolTip().SetToolTip(geri, "Yalnız BU ARACIN eklediği kuyruk girdisini geri alır. Başka yazılımların girdilerine dokunulmaz.");
+        foreach (var b in new[] { ara, ekle, goster, tekrar, yb, geri }) { b.Kucuk = true; dugmeler.Controls.Add(b); }
 
         _kilitMesaj = new TextBox
         {
-            Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Bottom, Height = 120,
-            Font = Tema.Kod, BackColor = Color.FromArgb(250, 250, 252), BorderStyle = BorderStyle.FixedSingle,
+            Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BorderStyle = BorderStyle.None,
+            Font = Tema.Kod, BackColor = Tema.Kart, ForeColor = Tema.MetinKoyu,
             Text = "Son işlemin sonucu burada görünür.",
         };
+        var mesajKarti = KartPanel(new InceKaydirma(_kilitMesaj), "Son işlem");
+        mesajKarti.Dock = DockStyle.Bottom;
+        mesajKarti.Height = Tema.O(140);
 
-        var orta = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 6, 0, 6) };
-        orta.Controls.Add(KartPanel(_kilitListe));
-        _kilitSekmesi.Controls.Add(orta);
-        _kilitSekmesi.Controls.Add(_kilitMesaj);
-        _kilitSekmesi.Controls.Add(dugmeler);
-        _kilitSekmesi.Controls.Add(bilgi);
-        return _kilitSekmesi;
+        // Kartın üstünde işlem düğmeleri (seçili satıra uygulanır), altında liste
+        var listeKarti = ListeKarti(_kilitListe);
+        var dugmeSatiri = new Panel { Dock = DockStyle.Top, Height = Tema.O(48), BackColor = Tema.Kart, Padding = Tema.O(14, 6, 14, 0) };
+        dugmeler.Dock = DockStyle.Fill;
+        dugmeler.AutoSize = false;
+        dugmeler.BackColor = Tema.Kart;
+        dugmeSatiri.Controls.Add(dugmeler);
+        // Satır yüksekliği, düğmelerin kaç satıra sığdığına göre ayarlanır
+        bool ayarlaniyor = false;
+        void SatirYuksekligi()
+        {
+            if (ayarlaniyor) return;
+            ayarlaniyor = true;
+            int gen = dugmeSatiri.ClientSize.Width - dugmeSatiri.Padding.Horizontal;
+            dugmeSatiri.Height = dugmeler.GetPreferredSize(new Size(Math.Max(1, gen), 0)).Height + dugmeSatiri.Padding.Vertical + Tema.O(4);
+            ayarlaniyor = false;
+        }
+        dugmeSatiri.Resize += (_, _) => SatirYuksekligi();
+        listeKarti.Controls.Add(dugmeSatiri);
+
+        sayfa.Govde.Controls.Add(listeKarti);
+        sayfa.Govde.Controls.Add(Bosluk(14).Also(p => p.Dock = DockStyle.Bottom));
+        sayfa.Govde.Controls.Add(mesajKarti);
+        sayfa.Govde.Controls.Add(Bosluk(14));
+        sayfa.Govde.Controls.Add(KartSirasi(_kartKilitli, _kartProcess, _kartKuyrukBizim));
+        sayfa.Gosterildi = KilitKartlariniGuncelle;
+        return sayfa;
+    }
+
+    private void KilitKartlariniGuncelle()
+    {
+        // Aynı dosya hem taramada "kilitli" bulunmuş hem elle eklenmiş olabilir: yolları tekilleştirerek say
+        _kartKilitli.Deger = Bicim.Sayi(_tumDosyalar.Where(d => d.Durum == DosyaDurumu.Kilitli).Select(d => d.TamYol)
+            .Concat(_ekKilitDosyalari).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        _kartProcess.Deger = Bicim.Sayi(_kilitListe.Items.Cast<ListViewItem>().Select(i => ((KilitSatiri)i.Tag!).Process?.Pid).Where(p => p != null).Distinct().Count());
+        int bizim;
+        try { bizim = BeklemeKuyrugu.Oku().Count(g => g.BuAracEkledi); } catch { bizim = -1; }
+        _kartKuyrukBizim.Deger = bizim < 0 ? "—" : Bicim.Sayi(bizim);
     }
 
     private void KilitMesaji(string metin)
     {
-        _kilitMesaj.Text = $"[{DateTime.Now:HH:mm:ss}] {metin}";
+        _kilitMesaj.Text = $"[{DateTime.Now:HH:mm:ss}] {CalismaModu.Goster(metin)}";
         Gunlukci.Yaz("Kilitli dosyalar: " + metin.Replace(Environment.NewLine, " | "));
     }
 
@@ -84,6 +134,7 @@ public sealed partial class AnaForm
         _kilitListe.Items.Clear();
         if (dosyalar.Count == 0)
         {
+            KilitKartlariniGuncelle();
             KilitMesaji("Kilitli dosya yok. Demo için: Temizlik → 'Demo verisi oluştur' → 'Kilit tutucuyu başlat' → 'Tara' → 'Taşı'. " +
                         "Ya da 'Taranan dosyalarda kilit ara'.");
             return;
@@ -113,13 +164,16 @@ public sealed partial class AnaForm
         }
         _kilitListe.EndUpdate();
         _liste.Yenile();
+        OzetiGuncelle();
+        KilitKartlariniGuncelle();
         KilitMesaji($"{satirlar.Count} dosya sorgulandı. {satirlar.Sum(s => s.rm.Processler.Count)} tutan process bulundu (RmGetList).");
     }
 
     private void SatirEkle(KilitSatiri veri, string yol, string ad, string pid, string tur, string exe, string durum, bool serbest)
     {
-        var it = new ListViewItem(new[] { yol, ad, pid, tur, exe, durum }) { Tag = veri, UseItemStyleForSubItems = true };
-        it.ForeColor = serbest ? Tema.Yesil : Tema.Turuncu;
+        var it = new ListViewItem(new[] { yol, ad, pid, tur, exe, durum }) { Tag = veri, ToolTipText = yol };
+        // Durum sütunu renkli etiket olarak çizilir: serbest = yeşil, kuyrukta = mor, kilitli = turuncu
+        it.SubItems[5].Tag = serbest ? Tema.Yesil : durum.StartsWith("Yeniden", StringComparison.Ordinal) ? Tema.Mor : Tema.Turuncu;
         _kilitListe.Items.Add(it);
     }
 
@@ -133,7 +187,7 @@ public sealed partial class AnaForm
     private async Task TaramadaKilitAra()
     {
         var aday = _tumDosyalar.Where(d => d.Durum == DosyaDurumu.Bekliyor).ToList();
-        if (aday.Count == 0) { Bilgi("Kilit ara", "Önce Temizlik sekmesinde tarama yapın."); return; }
+        if (aday.Count == 0) { Bilgi("Kilit ara", "Önce Temizlik sayfasında tarama yapın."); return; }
         KilitMesaji($"{Bicim.Sayi(aday.Count)} dosyada CreateFileW(DELETE) sondası çalışıyor…");
         int bulunan = await Task.Run(() =>
         {
@@ -211,7 +265,8 @@ public sealed partial class AnaForm
         KilitMesaji((sonuc.Basarili ? "BAŞARILI: " : $"BAŞARISIZ (Win32 hata {sonuc.HataKodu}): ") + sonuc.Mesaj +
                     $"\nYetki: {_yetki.RolAdi} · bütünlük {_yetki.ButunlukAdi} · {_yetki.YukseltmeTuruAdi}");
         _liste.Yenile();
-        if (sonuc.Basarili) { _sekmeler.SelectedTab = _kuyrukSekmesi; }
+        KilitKartlariniGuncelle();
+        if (sonuc.Basarili) SayfaGoster(_kuyrukSayfasi);
     }
 
     private void GirdiyiGeriAl()
@@ -221,5 +276,6 @@ public sealed partial class AnaForm
         if (sonuc.Basarili && s.Kayit != null) { s.Kayit.Durum = DosyaDurumu.Kilitli; s.Kayit.DurumAciklama = "Kuyruktan geri alındı"; }
         KilitMesaji((sonuc.Basarili ? "GERİ ALINDI: " : "Geri alınamadı: ") + sonuc.Mesaj);
         _liste.Yenile();
+        KilitKartlariniGuncelle();
     }
 }

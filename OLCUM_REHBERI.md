@@ -45,8 +45,8 @@ dotnet build DiskTemizleyici.sln -c Release
 | `--bukum` | Demo klasörünü yeniden üretir; KilitTutucu'yu görünür pencerede açar; `MoveFileEx` dener (standart kullanıcıda hata 5, kayda hiçbir şey yazılmaz). |
 | `--tasima-olc` | **Yalnız** `%TEMP%\DiskTemizleyici_Demo\demo_01..20.tmp` (programın ürettiği 20 × 1 MB) kutuya taşınır, sonra **yalnız bu 20 dosya** kutudan silinir. Seçimde başka bir yol olursa ölçüm başlamadan durur. |
 
-Arayüzden de aynı ölçümler alınır: **Ölçümler** sekmesi → "Taramayı N kez tekrarla",
-"3 yöntemi karşılaştır"; alt şeritte **Ölçümleri Dışa Aktar**. Arayüz ve komut satırı **aynı
+Arayüzden de aynı ölçümler alınır: **Ölçümler** sayfası → "Taramayı N kez tekrarla",
+"3 yöntemi karşılaştır"; sağ üstte **Ölçümleri dışa aktar**. Arayüz ve komut satırı **aynı
 sınıfları** (`Tarayici`, `TasimaIslemi`, `SurecOlcer`) kullanır.
 
 ---

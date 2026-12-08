@@ -227,7 +227,7 @@ Tam tablo ve kernel yolları: OLCUM_REHBERI §2.
 5. **En az yetki:** HKLM'ye yazmak yönetici ister. Benim araç registry'yi yalnız **okur**; tek yazma
    Windows'un kendi `MoveFileEx`'i ve yalnız bizim eklediğimiz girdinin geri alınmasıdır.
 
-**Kodda:** Hakkında sekmesi `Arayuz/AnaForm.Hakkinda.cs` satır 40–45.
+**Kodda:** Hakkında sayfası, `Arayuz/AnaForm.Hakkinda.cs` (`HakkindaMetniniYaz`, "Registry temizliği neden YOK?" bölümü).
 
 ---
 
@@ -263,6 +263,8 @@ Katman katman savunma:
    kilitli mi? Değiştiyse **atlanır**.
 4. **Yaş filtresi:** son 24 saatte değişenler işaretsiz gelir (şu an kullanılan dosya olabilir).
 5. **Onay** (varsayılan düğme Vazgeç) + **kuru çalıştırma** + **geri alınabilir** taşıma.
+   "Bu bilgisayar" modunda tarama sonrası **hiçbir dosya işaretli gelmez** (`AnaForm.Temizlik.cs`, `Tara`);
+   Demo modunda yalnız `%TEMP%\DiskTemizleyici_Demo` taranır.
 6. Bulut yer tutucu dosyalar (OneDrive "yalnız çevrimiçi") atlanır — dokunmak indirmeyi tetikler.
 
 ---
@@ -293,6 +295,19 @@ Katman katman savunma:
 
 6. **"Sürenin ne kadarı kernel'de?"**
    → 72.453 dosyalık taramada %90,8 ± 1,4. 5 tekrar, ısınma turu hariç, örneklem std. sapması.
+
+6b. **"Demo modunda gösterdin; gerçek bilgisayarda çalışıyor mu?"**
+   → Başlıktaki anahtarı **Bu bilgisayar**'a alıp gerçek `%TEMP%` ve önbellekleri tararım. Sayıları
+   Windows'un kendi araçlarıyla karşılaştırırım: C: boş alanı Dosya Gezgini'yle, `%TEMP%` dosya sayısı
+   PowerShell'le (`Get-ChildItem … -Recurse -File`), kuyruk `reg query` ile, KilitTutucu'nun PID'i
+   Görev Yöneticisi'yle. Demo ve gerçek mod **aynı kodu** çalıştırır; fark yalnız taranan klasördür
+   (`CalismaModu.Demo`, `AnaForm.Mod.cs`). Dosya değiştiren işlemleri demo klasöründe gösteriyorum, çünkü
+   gerçek geçici dosyaları başka programlar açık tutuyor olabilir. İsterseniz şimdi oluşturacağım bir
+   deneme dosyasını gerçek `%TEMP%`'ten kutuya taşıyıp Geri Dönüşüm Kutusu'nda gösterebilirim.
+
+6c. **"Ekranda neden C:\Users\… yazmıyor?"**
+   → Demo modunda kullanıcı adım ve klasör yollarım gizleniyor (`CalismaModu.Gizle`). Yalnız
+   görüntüdür; araç yine gerçek yollarla çalışır. "Bu bilgisayar" modunda gerçek yollar görünür.
 
 7. **"En çok hangi sistem çağrısını yapıyorsun, kernel'de nereye gidiyor?"**
    → FindNextFileW (104.797) → ntdll!NtQueryDirectoryFileEx → NTFS IRP_MJ_DIRECTORY_CONTROL.
