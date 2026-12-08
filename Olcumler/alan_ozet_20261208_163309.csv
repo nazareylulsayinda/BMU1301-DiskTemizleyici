@@ -1,0 +1,3 @@
+﻿Kategori;Dosya;Mantıksal (B);Diskte gerçek (B);Naif tahmin (B);Küme israfı (B);Sıkıştırma kazancı (B);Seyrek kazancı (B);MFT içi dosya;Sıkıştırılmış dosya;Seyrek dosya;Hard link'li dosya;Hard link diskte (B);Okunamayan
+DiskTemizleyici_Demo;40;96780912;27144192;96841728;20475;2547456;67108864;10;1;1;2;524288;0
+TOPLAM;40;96780912;27144192;96841728;20475;2547456;67108864;10;1;1;2;524288;0

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    KilitTutucu: GÖRÜNÜR konsol penceresiyle çalışan demo programı.
+    Demo klasörünü (%TEMP%\DiskTemizleyici_Demo) hazırlar ve kilitli_demo.tmp dosyasını
+    FileShare.None ile açık tutar. Böylece "başka bir process'in açık tuttuğu dosya" (B1, B2) canlı gösterilir.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <RootNamespace>KilitTutucu</RootNamespace>
+    <OutputPath>..\cikti\$(Configuration)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Ortak\DemoUretici.cs" Link="Ortak\DemoUretici.cs" />
+  </ItemGroup>
+
+</Project>

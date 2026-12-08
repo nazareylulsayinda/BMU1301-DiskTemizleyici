@@ -1,0 +1,11 @@
+﻿Sıra;Win32 API;Çağrı sayısı;Kernel'e giden yol
+1;FindNextFileW;104797;kernelbase (tampon boşsa) → ntdll!NtQueryDirectoryFileEx → I/O Manager → NTFS IRP_MJ_DIRECTORY_CONTROL
+2;GetFileInformationByHandleEx;72460;kernelbase → ntdll!NtQueryInformationFile → I/O Manager → NTFS IRP_MJ_QUERY_INFORMATION
+3;CreateFileW;72453;kernelbase → ntdll!NtCreateFile → I/O Manager (IoCheckShareAccess) → NTFS IRP_MJ_CREATE
+4;CloseHandle;72453;kernelbase → ntdll!NtClose → Object Manager → IRP_MJ_CLEANUP + IRP_MJ_CLOSE
+5;FindFirstFileExW;10543;kernelbase → ntdll!NtOpenFile + NtQueryDirectoryFileEx → I/O Manager → NTFS IRP_MJ_DIRECTORY_CONTROL
+6;FindClose;10543;kernelbase → ntdll!NtClose → Object Manager → IRP_MJ_CLEANUP / IRP_MJ_CLOSE
+7;GetFileAttributesW;14;kernelbase → ntdll!NtQueryAttributesFile → I/O Manager → NTFS (IRP_MJ_CREATE + QUERY_INFORMATION + CLOSE)
+8;GetProcessIoCounters;1;kernelbase → ntdll!NtQueryInformationProcess(ProcessIoCounters)
+9;NtQuerySystemInformation;1;ntdll!NtQuerySystemInformation → syscall → kernel (SystemProcessInformation)
+10;GetProcessTimes;1;kernelbase → ntdll!NtQueryInformationProcess(ProcessTimes)

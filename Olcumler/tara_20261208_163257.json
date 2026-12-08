@@ -1,0 +1,120 @@
+﻿{
+  "yetki": {
+    "RolAdi": "Standart kullanıcı",
+    "ButunlukAdi": "Medium (Orta)",
+    "YukseltmeTuruAdi": "Sınırlı / UAC süzgeçli (TokenElevationTypeLimited)"
+  },
+  "tekrar": 5,
+  "turlar": [
+    {
+      "dosya": 72453,
+      "ToplamBoyut": 5778807786,
+      "ToplamDiskte": 5761900544,
+      "DuvarMs": 3608.1975,
+      "KernelMs": 3218.75,
+      "UserMs": 375,
+      "KernelYuzde": 89.56521739130434,
+      "BaglamDegisimi": 2319,
+      "api": {
+        "FindNextFileW": 104797,
+        "GetFileInformationByHandleEx": 72460,
+        "CreateFileW": 72453,
+        "CloseHandle": 72453,
+        "FindFirstFileExW": 10543,
+        "FindClose": 10543,
+        "GetFileAttributesW": 14,
+        "GetProcessIoCounters": 1,
+        "NtQuerySystemInformation": 1,
+        "GetProcessTimes": 1
+      }
+    },
+    {
+      "dosya": 72453,
+      "ToplamBoyut": 5778807910,
+      "ToplamDiskte": 5761900544,
+      "DuvarMs": 3624.4031,
+      "KernelMs": 3203.125,
+      "UserMs": 375,
+      "KernelYuzde": 89.51965065502183,
+      "BaglamDegisimi": 2114,
+      "api": {
+        "FindNextFileW": 104797,
+        "GetFileInformationByHandleEx": 72460,
+        "CreateFileW": 72453,
+        "CloseHandle": 72453,
+        "FindFirstFileExW": 10543,
+        "FindClose": 10543,
+        "GetFileAttributesW": 14,
+        "GetProcessIoCounters": 1,
+        "NtQuerySystemInformation": 1,
+        "GetProcessTimes": 1
+      }
+    },
+    {
+      "dosya": 72453,
+      "ToplamBoyut": 5778808034,
+      "ToplamDiskte": 5761904640,
+      "DuvarMs": 3610.7481,
+      "KernelMs": 3265.625,
+      "UserMs": 343.75,
+      "KernelYuzde": 90.47619047619048,
+      "BaglamDegisimi": 2274,
+      "api": {
+        "FindNextFileW": 104797,
+        "GetFileInformationByHandleEx": 72460,
+        "CreateFileW": 72453,
+        "CloseHandle": 72453,
+        "FindFirstFileExW": 10543,
+        "FindClose": 10543,
+        "GetFileAttributesW": 14,
+        "GetProcessIoCounters": 1,
+        "NtQuerySystemInformation": 1,
+        "GetProcessTimes": 1
+      }
+    },
+    {
+      "dosya": 72453,
+      "ToplamBoyut": 5778808158,
+      "ToplamDiskte": 5761904640,
+      "DuvarMs": 3641.0321,
+      "KernelMs": 3281.25,
+      "UserMs": 296.875,
+      "KernelYuzde": 91.70305676855895,
+      "BaglamDegisimi": 1978,
+      "api": {
+        "FindNextFileW": 104797,
+        "GetFileInformationByHandleEx": 72460,
+        "CreateFileW": 72453,
+        "CloseHandle": 72453,
+        "FindFirstFileExW": 10543,
+        "FindClose": 10543,
+        "GetFileAttributesW": 14,
+        "GetProcessIoCounters": 1,
+        "NtQuerySystemInformation": 1,
+        "GetProcessTimes": 1
+      }
+    },
+    {
+      "dosya": 72453,
+      "ToplamBoyut": 5778808282,
+      "ToplamDiskte": 5761904640,
+      "DuvarMs": 3622.7474,
+      "KernelMs": 3343.75,
+      "UserMs": 265.625,
+      "KernelYuzde": 92.64069264069263,
+      "BaglamDegisimi": 2252,
+      "api": {
+        "FindNextFileW": 104797,
+        "GetFileInformationByHandleEx": 72460,
+        "CreateFileW": 72453,
+        "CloseHandle": 72453,
+        "FindFirstFileExW": 10543,
+        "FindClose": 10543,
+        "GetFileAttributesW": 14,
+        "GetProcessIoCounters": 1,
+        "NtQuerySystemInformation": 1,
+        "GetProcessTimes": 1
+      }
+    }
+  ]
+}

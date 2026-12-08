@@ -1,0 +1,68 @@
+﻿[C3] Yetki: Standart kullanıcı · bütünlük düzeyi Medium (Orta) · Sınırlı / UAC süzgeçli (TokenElevationTypeLimited)
+KilitTutucu başlatılıyor (görünür pencere, 60 sn)...
+[B1] CreateFileW(DELETE, SHARE_ALL) → hata 32: Paylaşım ihlali (32): başka bir process dosyayı FILE_SHARE_DELETE vermeden açık tutuyor
+[B1] IFileOperation ile kutuya taşıma denemesi → 0x80270027 (kabuk kopyalama motoru kodu; Win32 kodu DEĞİL); başarılı = False
+     0x80270027 (kabuk kopyalama motoru kodu; Win32 kodu DEĞİL) → yeniden denetim: Paylaşım ihlali (32): başka bir process dosyayı FILE_SHARE_DELETE vermeden açık tutuyor
+[B2] Restart Manager (RmGetList) hata=0, 1 process:
+     PID 23780 · KilitTutucu · Konsol uygulaması · C:\BMU1301\cikti\Release\KilitTutucu.exe  ← bizim başlattığımız KilitTutucu (eşleşti)
+[B3] MoveFileExW(DELAY_UNTIL_REBOOT) → hata 5
+     ERROR_ACCESS_DENIED (5): Bu işlem HKLM\...\Session Manager anahtarına yazar. Bu anahtarın ACL'i yalnız Administrators ve SYSTEM'e yazma izni verir. Program şu an standart (Medium bütünlük düzeyi) token ile çalışıyor; UAC, yönetici yetkisini ancak kullanıcı onayıyla (yükseltme) verir. Çözüm: 'Yönetici olarak yeniden başlat'.
+[B3] PendingFileRenameOperations(+2): 15 girdi (önce 15); bu aracınki: 0
+     PendingFileRenameOperations#1 Sil                          C:\Program Files (x86)\Microsoft\EdgeUpdate\1.3.319.43  [başka yazılım]
+     PendingFileRenameOperations#2 Sil                          C:\Program Files\Google\Chrome\Temp\21164_794300066\chrome.exe  [başka yazılım]
+     PendingFileRenameOperations#3 Sil                          C:\Program Files\Google\Chrome\Temp\21164_794300066  [başka yazılım]
+     PendingFileRenameOperations#4 Sil                          C:\Program Files\Google\Chrome\Temp  [başka yazılım]
+     PendingFileRenameOperations#5 Sil                          C:\Program Files (x86)\Microsoft\Copilot\Temp\20548_1012337518\old_copilotapp.exe  [başka yazılım]
+     PendingFileRenameOperations#6 Sil                          C:\Program Files (x86)\Microsoft\Copilot\Temp\20548_1012337518  [başka yazılım]
+     PendingFileRenameOperations#7 Sil                          C:\Program Files (x86)\Microsoft\Copilot\Temp  [başka yazılım]
+     PendingFileRenameOperations#8 Sil                          C:\Program Files\Microsoft OneDrive\Update\OneDriveSetup.exe  [başka yazılım]
+     PendingFileRenameOperations#9 Sil                          C:\Program Files\Microsoft OneDrive\StandaloneUpdater\OneDriveSetup.exe  [başka yazılım]
+     PendingFileRenameOperations#10 Sil                          C:\Program Files\Microsoft OneDrive\26.212.1029.0006\FileCoAuthLib64.dll  [başka yazılım]
+     PendingFileRenameOperations#11 Sil                          C:\Program Files\Microsoft OneDrive\26.212.1029.0006\FileSyncShell64.dll  [başka yazılım]
+     PendingFileRenameOperations#12 Sil                          C:\Program Files\Microsoft OneDrive\26.212.1029.0006  [başka yazılım]
+     PendingFileRenameOperations#13 Sil                          C:\Program Files (x86)\Microsoft\Edge\Temp\8156_40597740\old_msedge.exe  [başka yazılım]
+     PendingFileRenameOperations#14 Sil                          C:\Program Files (x86)\Microsoft\Edge\Temp\8156_40597740  [başka yazılım]
+     PendingFileRenameOperations#15 Sil                          C:\Program Files (x86)\Microsoft\Edge\Temp  [başka yazılım]
+[B4] Alan analizi (küme 4096 B):
+     demo_01.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_02.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_03.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_04.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_05.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_06.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_07.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_08.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_09.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_10.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_11.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_12.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_13.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_14.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_15.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_16.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_17.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_18.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_19.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_20.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     hardlink_ikinci.tmp          Normal               mantıksal      262.144  Alloc      262.144  diskte      262.144  naif      262.144  link 2
+     hardlink_kaynak.tmp          Normal               mantıksal      262.144  Alloc      262.144  diskte      262.144  naif      262.144  link 2
+     kilitli_demo.tmp             Normal               mantıksal    5.242.880  Alloc    5.242.880  diskte    5.242.880  naif    5.242.880  link 1
+     kucuk_01.txt                 MFT içinde           mantıksal           65  Alloc           72  diskte            0  naif        4.096  link 1
+     kucuk_02.txt                 MFT içinde           mantıksal           70  Alloc           72  diskte            0  naif        4.096  link 1
+     kucuk_03.txt                 MFT içinde           mantıksal           75  Alloc           80  diskte            0  naif        4.096  link 1
+     kucuk_04.txt                 MFT içinde           mantıksal           80  Alloc           80  diskte            0  naif        4.096  link 1
+     kucuk_05.txt                 MFT içinde           mantıksal           85  Alloc           88  diskte            0  naif        4.096  link 1
+     kucuk_06.txt                 MFT içinde           mantıksal           90  Alloc           96  diskte            0  naif        4.096  link 1
+     kucuk_07.txt                 MFT içinde           mantıksal           95  Alloc           96  diskte            0  naif        4.096  link 1
+     kucuk_08.txt                 MFT içinde           mantıksal          100  Alloc          104  diskte            0  naif        4.096  link 1
+     kucuk_09.txt                 MFT içinde           mantıksal          105  Alloc          112  diskte            0  naif        4.096  link 1
+     kucuk_10.txt                 MFT içinde           mantıksal          110  Alloc          112  diskte            0  naif        4.096  link 1
+     kume_arti_bir_1.bin          Normal               mantıksal        4.097  Alloc        8.192  diskte        8.192  naif        8.192  link 1
+     kume_arti_bir_2.bin          Normal               mantıksal        4.097  Alloc        8.192  diskte        8.192  naif        8.192  link 1
+     kume_arti_bir_3.bin          Normal               mantıksal        4.097  Alloc        8.192  diskte        8.192  naif        8.192  link 1
+     kume_arti_bir_4.bin          Normal               mantıksal        4.097  Alloc        8.192  diskte        8.192  naif        8.192  link 1
+     kume_arti_bir_5.bin          Normal               mantıksal        4.097  Alloc        8.192  diskte        8.192  naif        8.192  link 1
+     seyrek.tmp                   Seyrek (sparse)      mantıksal   67.108.864  Alloc            0  diskte            0  naif   67.108.864  link 1
+     sikistirilmis_gunluk.log     NTFS sıkıştırılmış   mantıksal    2.912.000  Alloc      446.464  diskte      446.464  naif    2.912.256  link 1
+     TOPLAM: mantıksal 96.780.912 B · diskte 27.226.112 B · naif tahmin 96.841.728 B · küme israfı 20.475 B · sıkıştırma kazancı 2.465.536 B · seyrek kazancı 67.108.864 B · MFT içi 10 · hard link'li 2
+[B5] Registry temizliği YAPILMAZ: kazanç ölçülemeyecek kadar küçük, risk büyük (bkz. Hakkında sekmesi ve SAVUNMA_NOTLARI.md).

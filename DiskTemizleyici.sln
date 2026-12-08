@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DiskTemizleyici", "DiskTemizleyici\DiskTemizleyici.csproj", "{90414ECA-AC29-413F-ADF5-FCEEEB0E1AA0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KilitTutucu", "KilitTutucu\KilitTutucu.csproj", "{C86D69FA-4BA0-4E9F-B9B4-31D1FD891674}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DiskTemizleyici.Tests", "DiskTemizleyici.Tests\DiskTemizleyici.Tests.csproj", "{DFD11478-E9D7-4F81-9C0C-4425A5E132A5}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{90414ECA-AC29-413F-ADF5-FCEEEB0E1AA0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{90414ECA-AC29-413F-ADF5-FCEEEB0E1AA0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{90414ECA-AC29-413F-ADF5-FCEEEB0E1AA0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{90414ECA-AC29-413F-ADF5-FCEEEB0E1AA0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C86D69FA-4BA0-4E9F-B9B4-31D1FD891674}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C86D69FA-4BA0-4E9F-B9B4-31D1FD891674}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C86D69FA-4BA0-4E9F-B9B4-31D1FD891674}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C86D69FA-4BA0-4E9F-B9B4-31D1FD891674}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DFD11478-E9D7-4F81-9C0C-4425A5E132A5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DFD11478-E9D7-4F81-9C0C-4425A5E132A5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DFD11478-E9D7-4F81-9C0C-4425A5E132A5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DFD11478-E9D7-4F81-9C0C-4425A5E132A5}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

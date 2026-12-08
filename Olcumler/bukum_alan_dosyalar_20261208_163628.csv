@@ -1,0 +1,41 @@
+﻿Kategori;Dosya;Tür;Mantıksal (B);AllocationSize (B);CompressedFileSize (B);Diskte gerçek (B);Naif tahmin (B);Küme israfı (B);Hard link sayısı
+demo;demo_01.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_02.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_03.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_04.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_05.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_06.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_07.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_08.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_09.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_10.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_11.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_12.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_13.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_14.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_15.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_16.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_17.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_18.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_19.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;demo_20.tmp;Normal;1048576;1048576;-1;1048576;1048576;0;1
+demo;hardlink_ikinci.tmp;Normal;262144;262144;-1;262144;262144;0;2
+demo;hardlink_kaynak.tmp;Normal;262144;262144;-1;262144;262144;0;2
+demo;kilitli_demo.tmp;Normal;5242880;5242880;-1;5242880;5242880;0;1
+demo;kucuk_01.txt;MFT içinde;65;72;-1;0;4096;0;1
+demo;kucuk_02.txt;MFT içinde;70;72;-1;0;4096;0;1
+demo;kucuk_03.txt;MFT içinde;75;80;-1;0;4096;0;1
+demo;kucuk_04.txt;MFT içinde;80;80;-1;0;4096;0;1
+demo;kucuk_05.txt;MFT içinde;85;88;-1;0;4096;0;1
+demo;kucuk_06.txt;MFT içinde;90;96;-1;0;4096;0;1
+demo;kucuk_07.txt;MFT içinde;95;96;-1;0;4096;0;1
+demo;kucuk_08.txt;MFT içinde;100;104;-1;0;4096;0;1
+demo;kucuk_09.txt;MFT içinde;105;112;-1;0;4096;0;1
+demo;kucuk_10.txt;MFT içinde;110;112;-1;0;4096;0;1
+demo;kume_arti_bir_1.bin;Normal;4097;8192;-1;8192;8192;4095;1
+demo;kume_arti_bir_2.bin;Normal;4097;8192;-1;8192;8192;4095;1
+demo;kume_arti_bir_3.bin;Normal;4097;8192;-1;8192;8192;4095;1
+demo;kume_arti_bir_4.bin;Normal;4097;8192;-1;8192;8192;4095;1
+demo;kume_arti_bir_5.bin;Normal;4097;8192;-1;8192;8192;4095;1
+demo;seyrek.tmp;Seyrek (sparse);67108864;0;0;0;67108864;0;1
+demo;sikistirilmis_gunluk.log;NTFS sıkıştırılmış;2912000;446464;446464;446464;2912256;0;1

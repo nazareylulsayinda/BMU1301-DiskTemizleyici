@@ -1,0 +1,4 @@
+﻿Yöntem;n;Dosya;Süre ort ms;Süre ss;Kernel ort ms;Kernel ss;User ort ms;User ss;Bağlam ort;Bağlam ss;API ort
+A · .NET EnumerateFiles;5;57180;324,528;6,288;312,5;34,939;18,75;20,373;178;13,838;0
+B · FindFirstFileExW Standard;5;57180;369,871;6,341;346,875;20,373;18,75;13,073;178,6;45,462;109762
+C · FindFirstFileExW Basic + LARGE_FETCH;5;57180;350,622;7,322;312,5;15,625;34,375;6,988;184,8;26,367;109762

@@ -1,0 +1,5 @@
+# Kişisel bilgiler (ad, öğrenci no) GitHub kopyasında yer tutucuyla değiştirilir; filtre yalnız yerel .git içindedir.
+*.md   filter=kisisel
+*.cs   filter=kisisel
+*.py   filter=kisisel
+*.ps1  filter=kisisel

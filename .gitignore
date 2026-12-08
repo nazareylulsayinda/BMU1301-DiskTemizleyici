@@ -1,0 +1,13 @@
+# Derleme çıktıları ve IDE dosyaları depoya ve zip'e girmez
+bin/
+obj/
+cikti/
+.vs/
+*.user
+TestResults/
+
+# Kişisel bilgi içeren teslim dosyaları GitHub'a gitmez (yalnız bu bilgisayarda kalır)
+Rapor/*.docx
+Rapor/*.pdf
+Sunum/
+Rapor/gorseller/ekran_*.png
