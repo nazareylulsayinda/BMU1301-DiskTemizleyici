@@ -88,7 +88,7 @@ def kutuyu_isaretle(sdt):
 metni_degistir(P(10), '[Proje No]', 'No 064')
 metni_degistir(P(10), '[Proje Adı]', 'Disk Temizleyici (Windows): Kilitli Dosya ve Yeniden Başlatmada Silme')
 kapak = Table(el[12], d)
-hucre_yaz(kapak.rows[0].cells[1], ': [ÖĞRENCİ ADI]')
+hucre_yaz(kapak.rows[0].cells[1], ': Nazar Eylül SAYINDA')
 hucre_yaz(kapak.rows[1].cells[1], ': [Öğrenci No]')
 hucre_yaz(kapak.rows[5].cells[1], ': 13.12.2026')
 hucre_yaz(kapak.rows[6].cells[1], ': 17.12.2026')
@@ -120,7 +120,7 @@ for i, k in PC_KANIT.items():
 beyan = Table(el[22], d)
 son = beyan.rows[0].cells[0].paragraphs[-1]
 for r in son.runs:
-    if r.text.startswith('……………………………'): r.text = '[ÖĞRENCİ ADI]    '
+    if r.text.startswith('……………………………'): r.text = 'Nazar Eylül SAYINDA    '
     elif r.text.startswith('…… / …… / 2026'): r.text = '13 / 12 / 2026'
 
 # ============================================================ yardımcılar
@@ -587,7 +587,7 @@ for t in d.tables:
         for c in row.cells:
             if re.search(r'\[(…|ör\.|gg\.|Adı|Öğrenci|Tamam ·|Gösterilecek|Hata alt|Her zorunlu|İki ölç)', c.text): kalan.append(c.text)
 print('Kalan yer tutucu:', kalan)
-d.core_properties.author = '[Öğrenci Adı]'
+d.core_properties.author = 'Nazar Eylül Sayında'
 d.core_properties.title = 'BMU1301 Dönem Projesi Raporu — No 064 Disk Temizleyici'
 d.save(CIKTI)
 print('Yazıldı:', CIKTI)

@@ -1,7 +1,7 @@
 # Disk Temizleyici (Windows) — Kilitli Dosya ve Yeniden Başlatmada Silme
 
 **BMU1301 İşletim Sistemleri · Dönem Projesi No 064 · C4 (Grup C, Zorluk ★★)**
-Hazırlayan: [Öğrenci Adı] · [Öğrenci No] · 2026–2027 Güz Yarıyılı
+Hazırlayan: Nazar Eylül Sayında · [Öğrenci No] · 2026–2027 Güz Yarıyılı
 
 Geçici dosyaları ve önbellekleri bulan, **önce önizleyen, sonra onay alıp Geri Dönüşüm
 Kutusu'na taşıyan** bir Windows aracı. Kilitli dosyada "kim tutuyor?" sorusuna Restart

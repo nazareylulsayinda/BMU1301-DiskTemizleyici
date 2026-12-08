@@ -25,7 +25,7 @@ public sealed partial class AnaForm
 
         rtb.SelectionFont = Tema.Baslik; rtb.SelectionColor = Tema.Lacivert;
         rtb.AppendText("Disk Temizleyici (Windows)\n");
-        P("BMU1301 İşletim Sistemleri · Dönem Projesi No 064 · C4 · Kilitli Dosya ve Yeniden Başlatmada Silme · [Öğrenci Adı] ([Öğrenci No])");
+        P("BMU1301 İşletim Sistemleri · Dönem Projesi No 064 · C4 · Kilitli Dosya ve Yeniden Başlatmada Silme · Nazar Eylül Sayında ([Öğrenci No])");
         P("Geçici dosyaları, önbellekleri ve günlükleri bulur; önce önizleme gösterir, onayınızla Geri Dönüşüm Kutusu'na taşır. " +
           "Kazanılan alanı, taranan dosya sayısını, tarama süresini ve system call sayısını ölçer; silinemeyen dosyayı tutan process'i gösterir.");
 

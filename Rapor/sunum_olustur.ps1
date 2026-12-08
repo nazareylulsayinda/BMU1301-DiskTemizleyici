@@ -49,14 +49,14 @@ Yazi $s 60 60 600 20 "BMU1301 İŞLETİM SİSTEMLERİ · DÖNEM PROJESİ · No 0
 Yazi $s 60 110 620 120 "Disk Temizleyici (Windows)" 46 $BEYAZ $true 1 "Cambria" | Out-Null
 Yazi $s 60 185 600 70 "Kilitli dosya ve yeniden başlatmada silme" 24 (Renk "DCE4F2") $false | Out-Null
 Yazi $s 60 300 560 90 ("Önce önizle, onayla, Geri Dönüşüm Kutusu'na taşı." + "`r" + "Silinemeyeni kimin tuttuğunu göster. Her adımı ölç.") 17 (Renk "C9D3E6") | Out-Null
-Yazi $s 60 440 500 50 ("[Öğrenci Adı] · [Öğrenci No]" + "`r" + "17 Aralık 2026 · Bilgisayar Lab. 2") 15 $BEYAZ | Out-Null
+Yazi $s 60 440 500 50 ("Nazar Eylül Sayında · [Öğrenci No]" + "`r" + "17 Aralık 2026 · Bilgisayar Lab. 2") 15 $BEYAZ | Out-Null
 $k = Kart $s 680 110 230 300 $LACI2 $false
 Yazi $s 700 130 190 20 "BU BİLGİSAYARDA ÖLÇÜLDÜ" 11 (Renk "9FB3D9") $true | Out-Null
 Yazi $s 700 155 190 60 "%90,8" 48 $TURUNCU $true 1 "Cambria" | Out-Null
 Yazi $s 700 212 190 40 "tarama CPU süresinin kernel modundaki payı" 13 $BEYAZ | Out-Null
 Yazi $s 700 275 190 60 "72.453" 40 $BEYAZ $true 1 "Cambria" | Out-Null
 Yazi $s 700 325 190 40 "dosya, 5 tekrar, 3.621 ± 13 ms" 13 $BEYAZ | Out-Null
-Not $s ("Merhaba, ben [Öğrenci Adı]. Projem 064 numaralı C4: Windows için bir disk temizleyici. " +
+Not $s ("Merhaba, ben Nazar Eylül Sayında. Projem 064 numaralı C4: Windows için bir disk temizleyici. " +
 "Araç geçici dosyaları ve önbellekleri buluyor, önce bana gösteriyor, ben onaylayınca Geri Dönüşüm Kutusu'na taşıyor; kalıcı silmiyor. " +
 "Bir dosya silinemiyorsa Windows'un verdiği gerçek hata kodunu ve dosyayı tutan programı gösteriyor. " +
 "Sağdaki sayı projenin en önemli ölçümü: 72 bin dosyalık taramada CPU süresinin yüzde 91'i kernel modunda geçiyor. Yani işi aslında işletim sistemi yapıyor.")
