@@ -6,8 +6,7 @@ cikti/
 *.user
 TestResults/
 
-# Kişisel bilgi içeren teslim dosyaları GitHub'a gitmez (yalnız bu bilgisayarda kalır)
-Rapor/*.docx
-Rapor/*.pdf
-Sunum/
+# Rapor (docx/pdf) ve sunum (pptx/pdf) öğrencinin isteğiyle depoda; PowerPoint'in kilit dosyası girmez
+~$*
+# Ham ekran görüntüleri depoya girmez (rapor ve sunumun içinde zaten var)
 Rapor/gorseller/ekran_*.png
