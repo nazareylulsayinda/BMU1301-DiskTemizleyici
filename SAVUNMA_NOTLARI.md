@@ -334,7 +334,7 @@ Katman katman savunma:
     nesne çizilmez. Tarama ayrı bir thread'de (`async` + `CancellationToken`), arayüz donmaz.
 
 13. **"Bu kodu sen mi yazdın?"**
-    → Kodu Claude (yapay zekâ) ile yazdım, BENIOKU'da beyan ettim. Her parçayı derledim, 35 testle
+    → Kodu Claude (yapay zekâ) ile yazdım, BENIOKU'da beyan ettim. Her parçayı derledim, 36 testle
     sınadım ve kendi bilgisayarımda çalıştırdım. Ölçüm sayılarını yapay zekâ değil, program üretti.
     (Ardından istenen herhangi bir fonksiyonu §13'teki notlarla anlat.)
 

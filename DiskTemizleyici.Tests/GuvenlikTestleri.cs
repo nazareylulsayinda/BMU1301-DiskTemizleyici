@@ -141,6 +141,25 @@ public class GuvenlikTestleri
     }
 
     [Fact]
+    public void TasimadaAtlananDosyalarinIsaretiKalkar()
+    {
+        // Kırılma provasında görüldü: atlanan dosya işaretli kalıyor, özet "işaretli dosya yok" diyordu.
+        // İki dosya da ön denetimde elenir; IFileOperation'a hiçbir şey gitmez (kutuya bir şey taşınmaz).
+        using var t = new TestKlasoru();
+        string a = t.Dosya("degisecek.tmp", 100), b = t.Dosya("silinecek.tmp", 100);
+        var (kat, liste) = t.Kategori();
+        var dosyalar = new Tarayici(liste).Tara(new[] { kat }, new TaramaSecenekleri()).Dosyalar.ToList();
+        Assert.All(dosyalar, d => Assert.True(d.Secili));
+
+        File.AppendAllText(a, "yeni veri"); File.Delete(b);
+        var rapor = TasimaIslemi.Calistir(dosyalar, liste, kuruCalistirma: false);
+
+        Assert.Equal(0, rapor.Tasinan);
+        Assert.All(dosyalar, d => Assert.False(d.Secili));
+        Assert.True(File.Exists(a));
+    }
+
+    [Fact]
     public void TaramaIptalEdilinceBulunanlarKorunur()
     {
         using var t = new TestKlasoru();

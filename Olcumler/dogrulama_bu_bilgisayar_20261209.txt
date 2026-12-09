@@ -1,0 +1,24 @@
+﻿BU BİLGİSAYAR MODU DOĞRULAMASI — 09.12.2026 12:17, komut: powershell -ExecutionPolicy Bypass -File .\Dogrula-BuBilgisayar.ps1
+
+
+1) Disk Temizleyici taranıyor (yalnız okur)...
+   Yetki: Standart kullanıcı · bütünlük Medium (Orta) · Sınırlı / UAC süzgeçli (TokenElevationTypeLimited)
+   Tur 1: 73.258 dosya, 5,5 GB, 3691 ms, kernel 3312,5 ms / user 343,8 ms (%90,6 kernel), bağlam değişimi 2189, API 347912
+2) Aynı klasörler Windows'un robocopy aracıyla sayılıyor (/L: yalnız listeler)...
+
+3) KARŞILAŞTIRMA  (Disk Temizleyici  ↔  Windows robocopy)
+
+Kategori                   Araç: dosya Windows: dosya Fark Araç: MB Windows: MB
+--------                   ----------- -------------- ---- -------- -----------
+Kullanıcı geçici dosyaları 57.778      57.782         -4   3.411,9  3.411,9    
+Chrome önbelleği           11.298      11.298         0    1.881,0  1.881,0    
+Edge önbelleği             4.067       4.067          0    264,0    264,0      
+Firefox önbelleği          0           0              0    0,0      0,0        
+Küçük resim önbelleği      15          15             0    105,4    105,4      
+Çökme dökümleri            2           2              0    3,6      3,6        
+Hata raporları (WER)       0           0              0    0,0      0,0        
+Günlük dosyaları           98          98             0    0,2      0,2        
+
+
+TOPLAM: araç 73.258 dosya · Windows 73.262 dosya · fark -4 (%0,01)
+Not: %TEMP% iki sayım arasında da değişir; küçük farklar bundandır. Hiçbir dosya taşınmadı ya da silinmedi.

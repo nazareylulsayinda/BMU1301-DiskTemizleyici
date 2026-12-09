@@ -33,7 +33,7 @@ dotnet test DiskTemizleyici.sln -c Release
 
 - Çıktılar `cikti\Release\` klasörüne gider: `DiskTemizleyici.exe` (arayüz) ve
   `KilitTutucu.exe` (kilit demosu).
-- Testler: **35 test**, hepsi geçiyor (son çalıştırma 08.12.2026).
+- Testler: **36 test**, hepsi geçiyor (son çalıştırma 09.12.2026).
 
 ### Komut satırı (rapor ölçümleri)
 
@@ -52,6 +52,17 @@ Program pencereli bir uygulama olduğu için PowerShell'de çıktıyı `| Out-Ho
 | `--tasima-olc [--tekrar 5]` | Kutuya taşımanın yer açıp açmadığını ölçer | **Yalnız** programın ürettiği `demo_XX.tmp` dosyaları |
 
 Ayrıntı: [OLCUM_REHBERI.md](OLCUM_REHBERI.md).
+
+### "Bu bilgisayar" modunun Windows ile doğrulanması
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Dogrula-BuBilgisayar.ps1
+```
+
+Araç `--tara` ile gerçek kategorileri tarar; betik **aynı klasörleri** Windows'un `robocopy /L` komutuyla (yalnız listeler,
+hiçbir dosyayı kopyalamaz/taşımaz/silmez) sayar ve kategori kategori yan yana gösterir. 09.12.2026 sonucu: araç 73.258,
+Windows 73.262 dosya (fark %0,01, `%TEMP%` iki sayım arasında değiştiği için); boyutlar bayt bayt aynı —
+`Olcumler/dogrulama_bu_bilgisayar_20261209.txt`.
 
 ## 3. Arayüz (sol menüde 7 sayfa)
 
@@ -112,7 +123,8 @@ DiskTemizleyici/          Ana program (WinForms, .NET 8, x64)
   KomutSatiri/            --tara, --bukum, --karsilastir, --alan, --tasima-olc
 KilitTutucu/              Dosyayı FileShare.None ile tutan görünür konsol demosu
 Ortak/DemoUretici.cs      %TEMP%\DiskTemizleyici_Demo içeriğini üretir
-DiskTemizleyici.Tests/    xUnit testleri (35)
+DiskTemizleyici.Tests/    xUnit testleri (36)
+Dogrula-BuBilgisayar.ps1  "Bu bilgisayar" taramasını Windows robocopy /L sayımıyla karşılaştırır (salt okuma)
 Olcumler/                 Bu bilgisayarda alınan gerçek ölçüm CSV/JSON dosyaları
 ```
 
@@ -133,7 +145,7 @@ Program verileri: `%LOCALAPPDATA%\DiskTemizleyici\` (log.txt, Olcumler\, kuyruga
 | C3 İzin modeli (UAC, bütünlük düzeyi, UIPI) | `Olcum/YetkiBilgisi.cs`, başlık kartları, "Yönetici olarak yeniden başlat" | `--bukum`: Medium + Limited; MoveFileEx hata 5 |
 | C4 OS karşılaştırması (5 OS) | Hakkında sayfası, SAVUNMA_NOTLARI §9 | Tablo + şema (raporda) |
 | C5 Görünürlük ve rıza | Görünür pencere/konsol, onay pencereleri, günlük; servis/görev/otomatik başlatma yok | `%LOCALAPPDATA%\DiskTemizleyici\log.txt` |
-| C6 Kırılma testine hazırlık | KIRILMA_TESTI.md, testler | 35 test + prova listesi + geri yükleme noktası adımları |
+| C6 Kırılma testine hazırlık | KIRILMA_TESTI.md, testler | 36 test + prova listesi (Kart 1, 3, 5 provası: Olcumler/kirilma_provasi_20261209.txt) + geri yükleme noktası adımları |
 | Yöntem karşılaştırması (3 numaralandırma yöntemi) | `Olcum/Karsilastirma.cs` | `Olcumler/karsilastir_*.csv` |
 
 ## 7. Bilinen sınırlar (dürüstçe)
@@ -168,8 +180,8 @@ Bu projede **Claude (Anthropic, Claude Code, model: Claude Opus 5.5)** kullanıl
 
 | Araç | Bölüm ya da dosya | Ne için | Nasıl doğrulandı |
 |---|---|---|---|
-| Claude | Tüm C# kaynak kodu (`DiskTemizleyici/`, `KilitTutucu/`, `Ortak/`) | Kodun yazılması ve Türkçe açıklamaları | Derleme (0 hata), 35 xUnit testi, bu bilgisayarda gerçek çalıştırma ve ekran görüntüleri |
-| Claude | `DiskTemizleyici.Tests/` | Test senaryoları | `dotnet test`: 35/35 geçti |
+| Claude | Tüm C# kaynak kodu (`DiskTemizleyici/`, `KilitTutucu/`, `Ortak/`) | Kodun yazılması ve Türkçe açıklamaları | Derleme (0 hata), 36 xUnit testi, bu bilgisayarda gerçek çalıştırma ve ekran görüntüleri |
+| Claude | `DiskTemizleyici.Tests/` | Test senaryoları | `dotnet test`: 36/36 geçti |
 | Claude | 5 adet .md belgesi, rapor ve sunum taslağı | Metin yazımı | Her sayı `Olcumler/` klasöründeki gerçek CSV'lerle karşılaştırıldı |
 | — | Ölçüm sayıları | **Yapay zekâ üretmedi**; program bu bilgisayarda ölçtü | CSV dosyaları ve komutlar OLCUM_REHBERI'nde |
 

@@ -1,18 +1,23 @@
-﻿# Sunumu PowerPoint ile üretir (COM). 6 slayt, 16:9, konuşmacı notları Türkçe.
-# Sayılar Olcumler\ klasöründeki CSV'lerden alınmıştır (rapordaki Tablo 1 ile aynı).
+﻿# Sunumu PowerPoint ile üretir (COM). 6 slayt, 16:9 (sınıf sunumu: 4 dk anlatım + canlı demo), konuşmacı notları Türkçe.
+# Sayılar Olcumler\ klasöründeki ölçümlerden alınmıştır (rapordaki tablolarla aynı); burada yeni sayı üretilmez.
+# Tasarım: sınıfta projektörde okunacak sade bir düzen. Beyaz zemin, tek vurgu rengi (mavi), her slaytta TEK mesaj,
+# büyük yazı (gövde ≥ 14 pt, başlık 30 pt), büyük ekran görüntüleri. Yazı tipi Segoe UI (Windows'ta her zaman var).
 param([string]$Cikti = "C:\BMU1301\Sunum\BMU1301_[Öğrenci No]_DiskTemizleyici_Sunum.pptx")
 $G = "C:\BMU1301\Rapor\gorseller"
 New-Item -ItemType Directory -Force -Path (Split-Path $Cikti) | Out-Null
 
 function Renk($hex) { $r=[Convert]::ToInt32($hex.Substring(0,2),16); $g=[Convert]::ToInt32($hex.Substring(2,2),16); $b=[Convert]::ToInt32($hex.Substring(4,2),16); return $r + 256*$g + 65536*$b }
-$LACI = Renk "1B2A4A"; $LACI2 = Renk "2C3E66"; $BEYAZ = Renk "FFFFFF"; $ZEMIN = Renk "F4F6FA"
-$TURUNCU = Renk "E07A1F"; $TEAL = Renk "0E7C7B"; $GRI = Renk "5A6478"; $KOYU = Renk "1B1F2A"; $KART = Renk "FFFFFF"; $ACIK = Renk "DCE4F2"
+$MAVI = Renk "1D5FD1"; $MAVI_ACIK = Renk "E8F0FD"; $LACI = Renk "0F1E3D"
+$KOYU = Renk "1A2233"; $GRI = Renk "5A6478"; $SOLUK = Renk "8A94A8"; $PANEL = Renk "F3F6FA"; $CIZGI = Renk "DCE2EB"
+$BEYAZ = Renk "FFFFFF"; $KIRMIZI = Renk "D9363E"; $YESIL = Renk "1E9E5A"; $BUZ = Renk "C9D6EE"
+$BASLIK_FONT = "Segoe UI Semibold"; $GOVDE_FONT = "Segoe UI"; $TOPLAM = 6
 
 $app = New-Object -ComObject PowerPoint.Application
 $pres = $app.Presentations.Add(0)   # pencere göstermeden
 $pres.PageSetup.SlideWidth = 960; $pres.PageSetup.SlideHeight = 540
 
-function Yazi($s, $x, $y, $w, $h, $metin, $boy=16, $renk=$KOYU, $kalin=$false, $hiza=1, $font="Calibri") {
+# ---------------------------------------------------------------- yardımcılar
+function Yazi($s, $x, $y, $w, $h, $metin, $boy=16, $renk=$KOYU, $kalin=$false, $hiza=1, $font=$GOVDE_FONT) {
   $t = $s.Shapes.AddTextbox(1, $x, $y, $w, $h)
   $tf = $t.TextFrame; $tf.WordWrap = -1; $tf.AutoSize = 0
   $tf.MarginLeft = 0; $tf.MarginRight = 0; $tf.MarginTop = 0; $tf.MarginBottom = 0
@@ -21,197 +26,211 @@ function Yazi($s, $x, $y, $w, $h, $metin, $boy=16, $renk=$KOYU, $kalin=$false, $
   $r.ParagraphFormat.Alignment = $hiza; $r.ParagraphFormat.SpaceAfter = 4
   return $t
 }
-function Kart($s, $x, $y, $w, $h, $renk=$KART, $golge=$true) {
-  $k = $s.Shapes.AddShape(5, $x, $y, $w, $h)   # yuvarlatılmış dikdörtgen
-  $k.Adjustments.Item(1) = 0.08
-  $k.Fill.ForeColor.RGB = $renk; $k.Line.Visible = 0
-  if ($golge) { $k.Shadow.Visible = -1; $k.Shadow.Blur = 8; $k.Shadow.OffsetX = 0; $k.Shadow.OffsetY = 2; $k.Shadow.Transparency = 0.82; $k.Shadow.ForeColor.RGB = $LACI }
+function Kutu($s, $x, $y, $w, $h, $renk=$PANEL, $yuvarlak=0.05) {
+  $k = $s.Shapes.AddShape(5, $x, $y, $w, $h); $k.Adjustments.Item(1) = $yuvarlak
+  $k.Fill.ForeColor.RGB = $renk; $k.Line.Visible = 0; $k.Shadow.Visible = 0
   return $k
 }
-function Daire($s, $x, $y, $cap, $renk, $metin) {
-  $d = $s.Shapes.AddShape(9, $x, $y, $cap, $cap); $d.Fill.ForeColor.RGB = $renk; $d.Line.Visible = 0
-  $r = $d.TextFrame.TextRange; $r.Text = $metin; $r.Font.Name = "Calibri"; $r.Font.Size = [int]($cap*0.42); $r.Font.Bold = -1; $r.Font.Color.RGB = $BEYAZ
-  $d.TextFrame.MarginLeft = 0; $d.TextFrame.MarginRight = 0
+function Daire($s, $x, $y, $cap, $renk, $metin, $yaziRenk=$BEYAZ, $oran=0.46) {
+  $d = $s.Shapes.AddShape(9, $x, $y, $cap, $cap); $d.Fill.ForeColor.RGB = $renk; $d.Line.Visible = 0; $d.Shadow.Visible = 0
+  $tf = $d.TextFrame; $tf.MarginLeft = 0; $tf.MarginRight = 0; $tf.MarginTop = 0; $tf.MarginBottom = 0; $tf.WordWrap = 0
+  $r = $tf.TextRange; $r.Text = $metin; $r.Font.Name = $BASLIK_FONT; $r.Font.Size = [single]([int]($cap*$oran)); $r.Font.Color.RGB = $yaziRenk
+  $r.ParagraphFormat.Alignment = 2
   return $d
 }
-function Resim($s, $yol, $x, $y, $w) { $p = $s.Shapes.AddPicture($yol, 0, -1, $x, $y); $oran = $p.Height / $p.Width; $p.Width = $w; $p.Height = $w * $oran; return $p }
-function Baslik($s, $metin, $ust="") {
-  if ($ust) { Yazi $s 48 26 860 18 $ust 12 $TEAL $true 1 | Out-Null }
-  Yazi $s 48 44 864 48 $metin 30 $LACI $true 1 "Cambria" | Out-Null
+function Resim($s, $yol, $x, $y, $w, $golge=$true) {
+  $p = $s.Shapes.AddPicture($yol, 0, -1, $x, $y); $oran = $p.Height / $p.Width; $p.Width = $w; $p.Height = $w * $oran
+  $p.Line.Visible = -1; $p.Line.ForeColor.RGB = $CIZGI; $p.Line.Weight = 0.75
+  if ($golge) { $p.Shadow.Visible = -1; $p.Shadow.Blur = 20; $p.Shadow.OffsetX = 0; $p.Shadow.OffsetY = 6; $p.Shadow.Transparency = 0.80; $p.Shadow.ForeColor.RGB = $LACI }
+  return $p
 }
-function Zemin($s, $renk) { $s.FollowMasterBackground = 0; $s.Background.Fill.ForeColor.RGB = $renk; $s.Background.Fill.Solid() }
+function Ok($s, $x1, $y1, $x2, $y2, $renk=$SOLUK) {
+  $c = $s.Shapes.AddConnector(1, $x1, $y1, $x2, $y2); $c.Line.ForeColor.RGB = $renk; $c.Line.Weight = 2; $c.Line.EndArrowheadStyle = 2
+}
+function Baslik($s, $metin, $ust) {
+  Yazi $s 48 26 864 18 $ust 12.5 $MAVI $true 1 $BASLIK_FONT | Out-Null
+  Yazi $s 48 46 864 44 $metin 30 $KOYU $false 1 $BASLIK_FONT | Out-Null
+}
 function Not($s, $metin) { $s.NotesPage.Shapes.Placeholders(2).TextFrame.TextRange.Text = $metin }
-function Numara($s, $n, $renk=$GRI) { Yazi $s 880 506 40 16 "$n / 6" 10 $renk $false 3 | Out-Null }
-
-# ---------------------------------------------------------------- 1. Kapak
-$s = $pres.Slides.Add(1, 12); Zemin $s $LACI
-Yazi $s 60 60 600 20 "BMU1301 İŞLETİM SİSTEMLERİ · DÖNEM PROJESİ · No 064 · C4" 13 (Renk "9FB3D9") $true | Out-Null
-Yazi $s 60 110 620 120 "Disk Temizleyici (Windows)" 46 $BEYAZ $true 1 "Cambria" | Out-Null
-Yazi $s 60 185 600 70 "Kilitli dosya ve yeniden başlatmada silme" 24 (Renk "DCE4F2") $false | Out-Null
-Yazi $s 60 300 560 90 ("Önce önizle, onayla, Geri Dönüşüm Kutusu'na taşı." + "`r" + "Silinemeyeni kimin tuttuğunu göster. Her adımı ölç.") 17 (Renk "C9D3E6") | Out-Null
-Yazi $s 60 440 500 50 ("Nazar Eylül Sayında · [Öğrenci No]" + "`r" + "17 Aralık 2026 · Bilgisayar Lab. 2") 15 $BEYAZ | Out-Null
-$k = Kart $s 680 110 230 300 $LACI2 $false
-Yazi $s 700 130 190 20 "BU BİLGİSAYARDA ÖLÇÜLDÜ" 11 (Renk "9FB3D9") $true | Out-Null
-Yazi $s 700 155 190 60 "%90,8" 48 $TURUNCU $true 1 "Cambria" | Out-Null
-Yazi $s 700 212 190 40 "tarama CPU süresinin kernel modundaki payı" 13 $BEYAZ | Out-Null
-Yazi $s 700 275 190 60 "72.453" 40 $BEYAZ $true 1 "Cambria" | Out-Null
-Yazi $s 700 325 190 40 "dosya, 5 tekrar, 3.621 ± 13 ms" 13 $BEYAZ | Out-Null
-Not $s ("Merhaba, ben Nazar Eylül Sayında. Projem 064 numaralı C4: Windows için bir disk temizleyici. " +
-"Araç geçici dosyaları ve önbellekleri buluyor, önce bana gösteriyor, ben onaylayınca Geri Dönüşüm Kutusu'na taşıyor; kalıcı silmiyor. " +
-"Bir dosya silinemiyorsa Windows'un verdiği gerçek hata kodunu ve dosyayı tutan programı gösteriyor. " +
-"Sağdaki sayı projenin en önemli ölçümü: 72 bin dosyalık taramada CPU süresinin yüzde 91'i kernel modunda geçiyor. Yani işi aslında işletim sistemi yapıyor.")
-
-# ---------------------------------------------------------------- 2. Problem ve mimari
-$s = $pres.Slides.Add(2, 12); Zemin $s $ZEMIN
-Baslik $s "Temizleyiciler dört şeyi gizler; bu araç gizlemez" "PROBLEM VE TASARIM"
-$maddeler = @(
-  @("1", $TURUNCU, "Kilitli dosya", "Sessizce atlanmaz: hata 32 ve tutan process gösterilir (B1, B2)"),
-  @("2", $TEAL, "Kutuya taşımak", "Yer açmaz; ayrı ölçülür ve ayrı gösterilir"),
-  @("3", $LACI2, "Boyut toplamı", "Diskte kaplanan alan değildir: küme, MFT, sıkıştırma (B4)"),
-  @("4", $GRI, "Registry temizliği", "Yapılmaz: kazanç ≈ 0, risk büyük (B5)")
-)
-$y = 112
-foreach ($m in $maddeler) {
-  Kart $s 48 $y 400 78 | Out-Null
-  Daire $s 62 ($y+19) 40 $m[1] $m[0] | Out-Null
-  Yazi $s 116 ($y+12) 320 22 $m[2] 17 $LACI $true | Out-Null
-  Yazi $s 116 ($y+36) 320 40 $m[3] 14 $GRI | Out-Null
-  $y += 92
+function Alt($s, $n, $renk=$SOLUK) {
+  Yazi $s 48 510 500 16 "Disk Temizleyici · BMU1301 · Proje 064" 11 $renk $false 1 | Out-Null
+  Yazi $s 812 510 100 16 "$n / $TOPLAM" 11 $renk $true 3 | Out-Null
 }
-Kart $s 470 112 442 360 | Out-Null
-Resim $s "$G\sekil_mimari.png" 480 122 422 | Out-Null
-Yazi $s 480 444 422 20 "Kullanıcı modu modüller → kernelbase/ntdll → syscall → I/O Manager, NTFS, Registry, SRM" 11 $GRI $false 2 | Out-Null
-Numara $s 2
-Not $s ("Piyasadaki temizleyiciler 'şu kadar yer kazandınız' der ama dört şeyi gizler. Birincisi: başka bir programın açık tuttuğu dosyayı sessizce atlar. " +
-"İkincisi: Geri Dönüşüm Kutusu'na taşımayı yer açmak sanar. Üçüncüsü: dosya boyutlarını toplar, oysa diskte kaplanan alan farklıdır. Dördüncüsü: bazıları kayıt defterini temizler, bu risklidir. " +
-"Sağdaki şema mimari: üstte benim programım kullanıcı modunda; Win32 fonksiyonları kernelbase ve ntdll üzerinden syscall ile kernel'e iniyor. Orada I/O Manager, NTFS sürücüsü, kayıt defteri ve güvenlik denetimi var. " +
-"Program standart kullanıcıyla, Medium bütünlük düzeyinde çalışıyor; yönetici istemiyor.")
+function Yeni($n) { $s = $pres.Slides.Add($n, 12); $s.FollowMasterBackground = 0; $s.Background.Fill.ForeColor.RGB = $BEYAZ; $s.Background.Fill.Solid(); return $s }
 
-# ---------------------------------------------------------------- 3. Kilitli dosya (B1–B3)
-$s = $pres.Slides.Add(3, 12); Zemin $s $ZEMIN
-Baslik $s "Kilitli dosya: Windows ne diyor, kim tutuyor?" "BÜKÜM B1 · B2 · B3"
-Kart $s 48 108 520 330 | Out-Null
-Resim $s "$G\ekran_kilitli.png" 83 118 450 | Out-Null
-Yazi $s 58 410 500 20 "Restart Manager'ın bulduğu PID, KilitTutucu'nun kendi yazdığı PID ile aynı" 11 $GRI $false 2 | Out-Null
-$adim = @(
-  @("B1", $TURUNCU, "Hata 32", "CreateFileW(DELETE) → ERROR_SHARING_VIOLATION. Kutuya taşıma 0x80270027 döner; gerçek neden yeniden denetlenir."),
-  @("B2", $TEAL, "RmGetList", "Oturum → kaydet → liste (234 ise büyüt) → kapat. Process gösterilir, ASLA kapatılmaz."),
-  @("B3", $LACI2, "MoveFileExW", "Yeniden başlatmada silme. Standart kullanıcıda hata 5 (HKLM ACL). Kuyruktaki 15 yabancı girdiye dokunulmadı.")
-)
-$y = 108
+# ================================================================ 1. Kapak
+$s = Yeni 1
+Kutu $s 450 0 510 540 $MAVI_ACIK 0 | Out-Null
+$s.Shapes.AddPicture("$G\ekran_simge.png", 0, -1, 48, 56, 44, 44) | Out-Null
+Yazi $s 104 60 330 18 "BMU1301 İşletim Sistemleri" 13 $MAVI $true 1 $BASLIK_FONT | Out-Null
+Yazi $s 104 80 330 18 "Dönem projesi · No 064 · C4" 13 $GRI | Out-Null
+Yazi $s 48 150 400 70 "Disk Temizleyici" 46 $KOYU $false 1 $BASLIK_FONT | Out-Null
+Yazi $s 48 216 380 60 "Windows'ta kilitli dosyalar ve yeniden başlatmada silme" 20 $GRI | Out-Null
+$y = 296
+foreach ($m in @("Gereksiz dosyaları bulur ve önce gösterir", "Onay alıp Geri Dönüşüm Kutusu'na taşır", "Silinemeyen dosyayı kimin tuttuğunu söyler")) {
+  Daire $s 48 ($y+3) 12 $MAVI "" | Out-Null
+  Yazi $s 70 $y 370 22 $m 15 $KOYU | Out-Null
+  $y += 28
+}
+Yazi $s 48 440 380 22 "Nazar Eylül Sayında · [Öğrenci No]" 16 $KOYU $true 1 $BASLIK_FONT | Out-Null
+Yazi $s 48 464 380 18 "17 Aralık 2026 · Bilgisayar Laboratuvarı 2" 13 $GRI | Out-Null
+Resim $s "$G\ekran_genel.png" 478 130 456 | Out-Null
+Yazi $s 478 390 456 18 "Uygulamanın Genel bakış sayfası — bu bilgisayarda çalışırken" 12 $GRI $false 2 | Out-Null
+Not $s ("(≈20 sn) Merhaba, ben Nazar Eylül Sayında. Projem 064: Windows için bir disk temizleyici. " +
+"Üç şey yapıyor: gereksiz dosyaları bulup önce gösteriyor, onay alıp Geri Dönüşüm Kutusu'na taşıyor, silinemeyen dosyada da dosyayı hangi programın tuttuğunu söylüyor. " +
+"Sağdaki ekran, programın şu an bu bilgisayarda çalışırkenki hâli.")
+
+# ================================================================ 2. Ne yapar, nasıl güvenli? (C3, C5, B5)
+$s = Yeni 2
+Baslik $s "Önce gösterir, sonra sorar, sonra taşır" "NASIL ÇALIŞIR · GÜVENLİK"
+$adim = @(@("1", "Tara", "yalnız okur"), @("2", "İncele", "liste, boyut, durum"), @("3", "Onayla", "varsayılan: Vazgeç"), @("4", "Kutuya taşı", "kalıcı silmez"))
+$x = 48
 foreach ($a in $adim) {
-  Kart $s 588 $y 324 104 | Out-Null
-  Daire $s 600 ($y+12) 38 $a[1] $a[0] | Out-Null
-  Yazi $s 648 ($y+18) 250 24 $a[2] 18 $LACI $true | Out-Null
-  Yazi $s 604 ($y+54) 296 48 $a[3] 12.5 $GRI | Out-Null
-  $y += 114
+  Daire $s $x 104 40 $MAVI $a[0] | Out-Null
+  Yazi $s ($x+50) 104 150 22 $a[1] 17 $KOYU $false 1 $BASLIK_FONT | Out-Null
+  Yazi $s ($x+50) 127 150 18 $a[2] 13 $GRI | Out-Null
+  if ($x -lt 600) { Ok $s ($x+180) 124 ($x+206) 124 }
+  $x += 222
 }
-Numara $s 3
-Not $s ("Kilit Tutucu adlı küçük demo programım bir dosyayı FileShare.None ile açıyor, yani kimseye silme izni vermiyor. " +
-"B1: Silmeden önce dosyayı silme hakkıyla açmayı deniyorum; Windows 32 numaralı paylaşım ihlali hatasını veriyor. Kernel'de I/O Manager bu kararı IoCheckShareAccess ile veriyor. " +
-"Kutuya taşımayı denediğimde kabuk 0x80270027 döndürüyor; bu Win32 kodu değil, o yüzden gerçek nedeni yeniden denetleyip 32'yi gösteriyorum. " +
-"B2: Restart Manager ile dosyayı kimin tuttuğunu buluyorum. Ekrandaki PID, Kilit Tutucu'nun kendi penceresinde yazdığı PID ile aynı. Programı kapatmıyorum, sadece gösteriyorum. " +
-"B3: Kullanıcı isterse dosyayı yeniden başlatmada silinmek üzere MoveFileEx ile sıraya koyuyorum. Açılışta smss.exe programlar açılmadan önce siliyor. " +
-"Standart kullanıcıda bu hata 5 veriyor; çünkü kayıt HKLM'de ve yalnız yönetici yazabiliyor. Bu, izin modelinin kanıtı. Kuyrukta başka yazılımların 15 girdisi var; onlara hiç dokunmuyorum.")
+Resim $s "$G\ekran_gercek_temizlik.png" 48 178 520 | Out-Null
+Yazi $s 48 470 520 18 "Temizlik sayfası · Bu bilgisayar modu: gerçek klasörler, hiçbir dosya işaretli gelmez" 12 $GRI $false 2 | Out-Null
+Kutu $s 596 178 316 314 $PANEL | Out-Null
+Yazi $s 616 194 280 20 "Güvenlik sözleri" 17 $KOYU $false 1 $BASLIK_FONT | Out-Null
+$y = 228
+foreach ($m in @("Yalnız izin verilen klasörler (beyaz liste)", "Taşımadan hemen önce dosyayı yeniden denetler",
+                 "Yönetici istemez, kendini gizlemez", "Programları kapatmaz, servis kurmaz", "Kayıt defteri temizliği yapmaz")) {
+  Yazi $s 616 $y 22 22 "✓" 16 $YESIL $true 1 $BASLIK_FONT | Out-Null
+  Yazi $s 640 $y 258 44 $m 14.5 $KOYU | Out-Null
+  $y += 50
+}
+Alt $s 2
+Not $s ("(≈25 sn) Program dört adımda çalışıyor: tarar, ki tarama yalnız okur; listeyi gösterir; onay ister, onay penceresinde varsayılan düğme Vazgeç; " +
+"onaylanırsa dosyayı kalıcı silmez, Geri Dönüşüm Kutusu'na taşır. Sağda güvenlik sözleri var: yalnızca izin verilen klasörlere dokunuyor, taşımadan hemen önce dosyayı yeniden denetliyor, " +
+"yönetici yetkisi istemiyor, hiçbir programı kapatmıyor ve kayıt defterini temizlemiyor, çünkü kazancı yok, riski büyük.")
 
-# ---------------------------------------------------------------- 4. Ölçüm: iş kernel'de (C1, C2)
-$s = $pres.Slides.Add(4, 12); Zemin $s $ZEMIN
-Baslik $s "Bir temizleyicinin işi kernel'de geçer" "ÖLÇÜM · C1 · C2 · 72.453 dosya · 5 tekrar"
-$stat = @(
-  @("%90,8", "± 1,4 · CPU'nun kernel payı", $TURUNCU),
-  @("3.621 ms", "± 13 · tarama süresi", $LACI),
-  @("2.187", "± 140 · bağlam değişimi", $TEAL),
-  @("343.266", "Win32 API çağrısı / tur", $LACI2)
-)
+# ================================================================ 3. Büküm: kilitli dosya (B1–B3)
+$s = Yeni 3
+Baslik $s "Kilitli dosya: Windows ne diyor, kim tutuyor?" "BÜKÜM · B1 · B2 · B3"
+Resim $s "$G\ekran_kilitli.png" 48 104 540 | Out-Null
+Yazi $s 48 404 540 18 "Kilitli dosyalar sayfası · Demo modu (Kilit Tutucu bir deneme dosyasını açık tutuyor)" 12 $GRI $false 2 | Out-Null
+$kart = @(@("hata 32", $KIRMIZI, "Dosya başka bir programda açık (paylaşım ihlali). Program bunu sessizce atlamaz."),
+          @("PID ✓", $MAVI, "Tutan program bulundu (Restart Manager). Görev Yöneticisi'ndeki numarayla aynı."),
+          @("hata 5", $KIRMIZI, "'Yeniden başlatınca sil' yönetici ister. Standart kullanıcıya Windows izin vermez."))
+$y = 104
+foreach ($k in $kart) {
+  Kutu $s 612 $y 300 92 $PANEL | Out-Null
+  Yazi $s 630 ($y+10) 270 30 $k[0] 24 $k[1] $false 1 $BASLIK_FONT | Out-Null
+  Yazi $s 630 ($y+44) 270 46 $k[2] 13 $KOYU | Out-Null
+  $y += 102
+}
+Kutu $s 48 434 864 58 $MAVI_ACIK | Out-Null
+Yazi $s 66 446 830 40 "Araç tutan programı yalnızca gösterir, asla kapatmaz. Bu bilgisayardaki yeniden başlatma kuyruğunda başka yazılımların 15 girdisi var: listelenir, dokunulmaz." 14 $LACI | Out-Null
+Alt $s 3
+Not $s ("(≈25 sn) Asıl konu kilitli dosya. Kilit Tutucu adlı küçük programım bir deneme dosyasını açık tutuyor. Silmeye çalışınca Windows hata 32 veriyor: paylaşım ihlali; " +
+"bu kararı kernel'deki I/O Manager veriyor. Sonra Restart Manager ile dosyayı tutan programı buluyorum; PID, Görev Yöneticisi'ndekiyle aynı. Programı kapatmıyorum. " +
+"Son olarak yeniden başlatmada silmeyi deniyorum: standart kullanıcıda hata 5, çünkü bu kayıt HKLM'de ve yönetici ister. Bu, Windows izin modelinin kanıtı.")
+
+# ================================================================ 4. Kanıt: Bu bilgisayar modu Windows ile aynı sayıyı buluyor
+$s = Yeni 4
+Baslik $s "Gerçekten çalışıyor mu? Windows da aynı sayıyı buluyor" "KANIT · BU BİLGİSAYAR MODU · 09.12.2026"
+Kutu $s 48 104 300 236 $MAVI_ACIK | Out-Null
+Yazi $s 68 120 260 18 "Disk Temizleyici buldu" 14 $GRI | Out-Null
+Yazi $s 68 140 260 46 "73.258 dosya" 32 $MAVI $false 1 $BASLIK_FONT | Out-Null
+Yazi $s 68 198 260 18 "Windows robocopy saydı" 14 $GRI | Out-Null
+Yazi $s 68 218 260 46 "73.262 dosya" 32 $KOYU $false 1 $BASLIK_FONT | Out-Null
+Yazi $s 68 280 260 44 "Fark: 4 dosya (%0,01) — %TEMP% iki sayım arasında değişir" 14 $KOYU | Out-Null
+# Kategori tablosu
+$x0 = 376; $y = 104
+Yazi $s $x0 $y 220 18 "Kategori" 13 $GRI $true 1 | Out-Null
+Yazi $s ($x0+230) $y 100 18 "Araç" 13 $MAVI $true 3 | Out-Null
+Yazi $s ($x0+340) $y 100 18 "Windows" 13 $GRI $true 3 | Out-Null
+Yazi $s ($x0+450) $y 86 18 "Boyut" 13 $GRI $true 3 | Out-Null
+$satir = @(@("Kullanıcı geçici dosyaları", "57.778", "57.782", "3,3 GB"), @("Chrome önbelleği", "11.298", "11.298", "1,8 GB"),
+           @("Edge önbelleği", "4.067", "4.067", "264 MB"), @("Küçük resim önbelleği", "15", "15", "105 MB"),
+           @("Günlük dosyaları", "98", "98", "0,2 MB"), @("Çökme dökümleri", "2", "2", "3,6 MB"))
+$y = 128
+foreach ($r in $satir) {
+  $c = $s.Shapes.AddLine($x0, $y - 4, $x0 + 536, $y - 4); $c.Line.ForeColor.RGB = $CIZGI; $c.Line.Weight = 0.75
+  Yazi $s $x0 $y 230 20 $r[0] 15 $KOYU | Out-Null
+  Yazi $s ($x0+230) $y 100 20 $r[1] 15 $MAVI $true 3 | Out-Null
+  Yazi $s ($x0+340) $y 100 20 $r[2] 15 $KOYU $false 3 | Out-Null
+  Yazi $s ($x0+450) $y 86 20 $r[3] 15 $GRI $false 3 | Out-Null
+  $y += 34
+}
+Yazi $s $x0 ($y+2) 536 18 "Boyutlar da iki araçta bayt bayt aynı (5,5 GB). Firefox ve hata raporları: ikisinde de 0." 12.5 $GRI | Out-Null
+Kutu $s 48 360 864 132 $PANEL | Out-Null
+Yazi $s 68 374 300 20 "Nasıl doğrulanır? (sınıfta canlı)" 17 $KOYU $false 1 $BASLIK_FONT | Out-Null
+$adim = @(@("1", "Dogrula-BuBilgisayar.ps1 çalışır"), @("2", "Araç taradığı klasörleri sayar"), @("3", "robocopy /L aynı klasörleri sayar"), @("4", "Sonuçlar yan yana çıkar"))
+$x = 68
+foreach ($a in $adim) {
+  Daire $s $x 410 30 $MAVI $a[0] | Out-Null
+  Yazi $s ($x+38) 408 162 40 $a[1] 13.5 $KOYU | Out-Null
+  $x += 210
+}
+Yazi $s 68 458 830 22 "İkisi de yalnız okur: robocopy /L hiçbir dosyayı kopyalamaz, taşımaz, silmez. Kayıt: Olcumler/dogrulama_bu_bilgisayar_20261209.txt" 12.5 $GRI | Out-Null
+Alt $s 4
+Not $s ("(≈25 sn) Bu bilgisayar modunun gerçekten çalıştığını nasıl bilebilirsiniz? Aynı klasörleri Windows'un kendi aracı robocopy ile saydırdım. " +
+"Program 73.258, Windows 73.262 dosya buldu; fark 4 dosya, yüzde 0,01. Bu fark, iki sayım arasında geçici klasörün değişmesinden. Boyutlar bayt bayt aynı. " +
+"Bunu demoda canlı olarak tek komutla yeniden çalıştıracağım; robocopy'yi /L ile, yani yalnızca listeleyerek çağırıyorum, hiçbir dosyaya dokunmuyor.")
+
+# ================================================================ 5. En önemli ölçüm: iş kernel'de (C1, C2)
+$s = Yeni 5
+Baslik $s "Bir temizleyicinin işinin %90'ı kernel'de geçer" "ÖLÇÜM · C1 · C2 · 72.453 dosya · ısınma + 5 tekrar"
+Yazi $s 48 100 420 110 "%90,8" 88 $MAVI $false 1 $BASLIK_FONT | Out-Null
+Yazi $s 52 214 420 20 "± 1,4 · tarama CPU süresinin kernel modundaki payı" 15 $KOYU | Out-Null
+$bw = 400
+$k1 = $s.Shapes.AddShape(1, 52, 246, $bw * 0.908, 18); $k1.Fill.ForeColor.RGB = $MAVI; $k1.Line.Visible = 0; $k1.Shadow.Visible = 0
+$k2 = $s.Shapes.AddShape(1, 52 + $bw * 0.908, 246, $bw * 0.092, 18); $k2.Fill.ForeColor.RGB = $BUZ; $k2.Line.Visible = 0; $k2.Shadow.Visible = 0
+Yazi $s 52 270 200 18 "kernel modu" 13 $MAVI $true 1 | Out-Null
+Yazi $s 252 270 200 18 "user modu ≈ %9" 13 $GRI $true 3 | Out-Null
+$stat = @(@("3,6 sn", "tarama süresi"), @("343 bin", "Win32 çağrısı / tarama"), @("2.187", "bağlam değişimi"))
 $x = 48
 foreach ($t in $stat) {
-  Kart $s $x 108 204 112 | Out-Null
-  Yazi $s ($x+14) 122 180 50 $t[0] 34 $t[2] $true 1 "Cambria" | Out-Null
-  Yazi $s ($x+14) 178 180 36 $t[1] 13 $GRI | Out-Null
-  $x += 220
+  Kutu $s $x 318 132 92 $PANEL | Out-Null
+  Yazi $s ($x+14) 330 110 34 $t[0] 24 $KOYU $false 1 $BASLIK_FONT | Out-Null
+  Yazi $s ($x+14) 368 110 40 $t[1] 12.5 $GRI | Out-Null
+  $x += 142
 }
-Kart $s 48 240 864 230 | Out-Null
-Yazi $s 66 254 830 22 "En sık çağrılar ve kernel'e giden yolları (uygulama içi sayaç)" 16 $LACI $true | Out-Null
-$api = @(
-  @("FindNextFileW", "104.797", "ntdll!NtQueryDirectoryFileEx → I/O Manager → NTFS IRP_MJ_DIRECTORY_CONTROL"),
-  @("GetFileInformationByHandleEx", "72.460", "ntdll!NtQueryInformationFile → NTFS IRP_MJ_QUERY_INFORMATION"),
-  @("CreateFileW", "72.453", "ntdll!NtCreateFile → IoCheckShareAccess → NTFS IRP_MJ_CREATE"),
-  @("CloseHandle", "72.453", "ntdll!NtClose → Object Manager → IRP_MJ_CLEANUP + IRP_MJ_CLOSE"),
-  @("FindFirstFileExW", "10.543", "ntdll!NtOpenFile + NtQueryDirectoryFileEx (klasör başına bir)")
-)
-$y = 288
-foreach ($a in $api) {
-  Yazi $s 66 $y 230 20 $a[0] 14 $KOYU $true | Out-Null
-  Yazi $s 296 $y 80 20 $a[1] 14 $TURUNCU $true 3 | Out-Null
-  Yazi $s 396 $y 500 20 $a[2] 13 $GRI | Out-Null
-  $y += 32
-}
-Numara $s 4
-Not $s ("Bu ölçümler benim bilgisayarımda, 8 kategoride 72 bin 453 dosya üzerinde, bir ısınma turu ve 5 tekrarla alındı; ortalama artı eksi standart sapma. " +
-"CPU süresinin yüzde 90,8'i kernel modunda geçiyor. Neden? Asıl iş dizin okumak ve dosya bilgisi sorgulamak; bunu NTFS sürücüsü yapıyor, benim kodum sadece sonucu listeye ekliyor. " +
-"Kernel ve user süresini GetProcessTimes ile, bağlam değişimini NtQuerySystemInformation ile kendi thread'lerimden okuyorum. " +
-"Alttaki tablo en sık çağrılarım ve her birinin kernel'e giden yolu: örneğin CreateFileW, ntdll'deki NtCreateFile'ı çağırıyor, syscall ile kernel'e iniyor, I/O Manager paylaşım kipini denetliyor ve NTFS'e IRP_MJ_CREATE gidiyor. " +
-"CreateFileW ve CloseHandle sayılarının eşit olması, açtığım her handle'ı kapattığımı gösteriyor.")
+Kutu $s 492 100 420 350 $PANEL | Out-Null
+Yazi $s 510 114 384 20 "Bir çağrı kernel'e nasıl iner?" 17 $KOYU $false 1 $BASLIK_FONT | Out-Null
+Resim $s "$G\sekil_mimari.png" 510 146 384 $false | Out-Null
+Yazi $s 510 400 384 44 "Win32 → ntdll → syscall → I/O Manager → NTFS. Dizin okumayı ve dosya bilgisini asıl kernel yapar." 13 $GRI | Out-Null
+Kutu $s 48 462 864 32 $MAVI_ACIK | Out-Null
+Yazi $s 66 469 830 20 "Ölçüm araçları: GetProcessTimes (kernel/user), NtQuerySystemInformation (bağlam değişimi), her Win32 çağrısı için sayaç" 12.5 $LACI | Out-Null
+Alt $s 5
+Not $s ("(≈25 sn) En önemli ölçümüm: 72 bin dosyalık taramada CPU süresinin yüzde 90,8'i kernel modunda geçiyor. Isınma turu ve 5 tekrarla, benim bilgisayarımda ölçtüm. " +
+"Yani bir temizleyicinin asıl işini, dizin okumayı ve dosya bilgisini, NTFS sürücüsü yapıyor. Sağdaki şekil bir çağrının yolunu gösteriyor: " +
+"Win32, ntdll, syscall, sonra I/O Manager ve NTFS. Süreleri GetProcessTimes ile, bağlam değişimini NtQuerySystemInformation ile ölçtüm.")
 
-# ---------------------------------------------------------------- 5. Kutu yer açmaz, boyut ≠ alan (B4)
-$s = $pres.Slides.Add(5, 12); Zemin $s $ZEMIN
-Baslik $s "Kutuya taşımak yer açmaz; boyut, kaplanan alan değildir" "ÖLÇÜM · B4"
-Kart $s 48 108 864 200 | Out-Null
-Resim $s "$G\sekil_olcum.png" 64 116 520 | Out-Null
-Yazi $s 640 124 256 24 "20 MB kutuya taşındı (n = 5)" 15 $LACI $true | Out-Null
-Yazi $s 640 152 256 40 "−0,04 MB" 30 $TURUNCU $true 1 "Cambria" | Out-Null
-Yazi $s 640 190 256 20 "boş alan değişimi (taşıma)" 12 $GRI | Out-Null
-Yazi $s 640 222 256 40 "+20,00 MB" 30 $TEAL $true 1 "Cambria" | Out-Null
-Yazi $s 640 260 256 40 "yalnız kutudan kalıcı silince; taşıma = `$Recycle.Bin içine yeniden adlandırma" 12 $GRI | Out-Null
-$kartlar = @(
-  @("92,3 → 25,9 MB", "Demo: boyut toplamı → diskte gerçek", $LACI),
-  @("65 B → 0 B", "MFT içindeki küçük dosya (naif: 4 KB)", $TEAL),
-  @("64 MB → 0 B", "Seyrek (sparse) dosya", $LACI2),
-  @("link = 2", "Hard link: bir adı silmek yer açmaz", $TURUNCU)
-)
+# ================================================================ 6. Bulgular + canlı demo (B4, C4)
+$s = Yeni 6
+Baslik $s "Üç bulgu — ve şimdi canlı demo" "BULGULAR · B4 · C4 · DEMO"
+$bulgu = @(@("−0,04 MB", "Kutuya 20 MB taşıdım, boş alan artmadı. Yer ancak kutudan kalıcı silince açıldı (+20,00 MB)."),
+           @("92,3 → 25,9 MB", "Dosya boyutlarının toplamı, diskte kaplanan gerçek alanı birkaç kat abartabilir."),
+           @("Yalnız Windows", "Linux ve macOS'ta açık dosya da silinebilir; kilit sorunu Windows'a özgüdür."))
 $x = 48
-foreach ($k in $kartlar) {
-  Kart $s $x 328 204 120 | Out-Null
-  Yazi $s ($x+14) 344 180 34 $k[0] 22 $k[2] $true 1 "Cambria" | Out-Null
-  Yazi $s ($x+14) 384 180 50 $k[1] 13 $GRI | Out-Null
-  $x += 220
+foreach ($b in $bulgu) {
+  Kutu $s $x 100 276 140 $PANEL | Out-Null
+  Yazi $s ($x+18) 114 244 40 $b[0] 28 $MAVI $false 1 $BASLIK_FONT | Out-Null
+  Yazi $s ($x+18) 160 244 84 $b[1] 14 $KOYU | Out-Null
+  $x += 294
 }
-Numara $s 5
-Not $s ("İki önemli bulgu. Birincisi: Geri Dönüşüm Kutusu'na taşımak yer açmıyor. Yalnız programın ürettiği 20 tane 1 MB'lık demo dosyasını 5 kez taşıdım: boş alan artmadı, hatta 40 KB kadar azaldı; kutu tam 20 MB büyüdü. " +
-"Çünkü aynı diskte kutuya taşımak, dosyanın Recycle.Bin klasörüne yeniden adlandırılması; veri yerinde kalıyor. Yer ancak kutudan kalıcı silince açıldı: artı 20 MB. Bu yüzden programım 'taşınan' ile 'açılan' alanı ayrı gösteriyor. " +
-"Soldaki grafik ayrıca üç dosya listeleme yöntemini karşılaştırıyor; Basic artı LARGE_FETCH, Standard'dan yüzde 5 hızlı. " +
-"İkinci bulgu B4: dosya boyutlarının toplamı 92,3 MB ama diskte 25,9 MB yer kaplıyor. Küçük dosyalar MFT kaydının içinde duruyor, hiç küme almıyor; seyrek dosya 64 MB görünüyor ama 0 bayt kaplıyor; hard link'te iki ad aynı veriyi gösteriyor. " +
-"Bunu GetFileInformationByHandleEx ile AllocationSize ve CompressedFileSize okuyarak ölçüyorum.")
-
-# ---------------------------------------------------------------- 6. Güvenlik, izin, OS, sonuç
-$s = $pres.Slides.Add(6, 12); Zemin $s $LACI
-Yazi $s 48 26 860 18 "GÜVENLİK · İZİN MODELİ · OS KARŞILAŞTIRMASI · SONUÇ" 12 (Renk "9FB3D9") $true | Out-Null
-Yazi $s 48 44 864 48 "Güvenli, görünür, ölçülebilir" 30 $BEYAZ $true 1 "Cambria" | Out-Null
-$ilke = @(
-  @("Güvenlik", "Beyaz liste, '..' ve junction reddi, taşımadan hemen önce yeniden denetim, 24 saat yaş filtresi, onay (varsayılan: Vazgeç)"),
-  @("İzin (C3)", "asInvoker · Medium · UAC süzgeçli token; yönetici işleri hata 5; UIPI yüzünden yükseltme yeni process (runas)"),
-  @("Rıza (C5)", "Gizli kip, servis, zamanlanmış görev, otomatik başlatma yok; process kapatılmaz; her işlem günlükte"),
-  @("B5", "Registry temizliği yok: hive küçülmez, hız kazancı yok, geri alma yok")
-)
-$y = 108
-foreach ($i in $ilke) {
-  Kart $s 48 $y 420 74 $LACI2 $false | Out-Null
-  Yazi $s 64 ($y+10) 120 22 $i[0] 15 $TURUNCU $true | Out-Null
-  Yazi $s 64 ($y+32) 392 40 $i[1] 12 $BEYAZ | Out-Null
-  $y += 84
+Kutu $s 48 268 864 226 $LACI 0.04 | Out-Null
+Yazi $s 72 286 400 20 "CANLI DEMO · AYNI PROGRAM, İKİ MOD" 13 $BUZ $true 1 $BASLIK_FONT | Out-Null
+$mod = @(@(72, "Bu bilgisayar", "Gerçek klasörleri tarar, yalnız okur. Sayıyı Windows'la karşılaştırırım."),
+         @(480, "Demo", "Deneme dosyaları. Kilit, 'kim tutuyor' ve kutuya taşıma burada."))
+foreach ($m in $mod) {
+  $x = $m[0]
+  Kutu $s $x 318 396 112 (Renk "1C3360") | Out-Null
+  Yazi $s ($x+18) 332 360 30 $m[1] 22 $BEYAZ $false 1 $BASLIK_FONT | Out-Null
+  Yazi $s ($x+18) 368 360 56 $m[2] 14.5 $BUZ | Out-Null
 }
-$k = Kart $s 488 108 424 190 $BEYAZ $false
-Resim $s "$G\sekil_os.png" 496 118 408 | Out-Null
-Yazi $s 496 262 408 30 "C4: Linux/macOS'ta unlink açık dosyayı da siler; mobilde temizliği işletim sistemi yapar." 11 $GRI $false 2 | Out-Null
-Kart $s 488 312 424 168 $LACI2 $false | Out-Null
-Yazi $s 504 324 392 22 "Sonuç" 17 $BEYAZ $true | Out-Null
-Yazi $s 504 350 392 120 ("Hata 32 ve doğru PID gösterildi; beyaz liste dışına hiçbir şey taşınmadı (35/35 test)." + "`r" + "İşin %91'i kernel'de; kutu yer açmaz; boyut ≠ alan." + "`r" + "Sonraki adım: WPR/ETW ile otomatik system call izi.") 13 (Renk "DCE4F2") | Out-Null
-Numara $s 6 (Renk "9FB3D9")
-Not $s ("Son olarak güvenlik ve izin modeli. Araç yalnız beyaz listedeki klasörlere dokunuyor; iki nokta ile üst klasöre kaçışı ve junction'ları reddediyor; taşımadan hemen önce dosyayı yeniden denetliyor; son 24 saatte değişen dosyaları işaretsiz getiriyor. " +
-"Program yönetici istemeden açılıyor; Medium bütünlük düzeyinde. Yönetici gereken işlerde Windows hata 5 veriyor. UIPI yüzünden yükseltme mevcut pencereye yapılamaz, program runas ile yeni bir process olarak açılıyor. " +
-"Gizli kip, servis, otomatik başlatma yok; dosyayı tutan programı asla kapatmıyorum. Kayıt defteri temizliği yapmıyorum: kazancı yok, riski büyük. " +
-"Diğer işletim sistemlerine bakınca: Linux ve macOS'ta açık dosya da silinebiliyor, yani kilit sorunu Windows'a özgü; mobilde ise temizliği işletim sistemi kendisi yapıyor. " +
-"Sonuç: başarı ölçütlerinin hepsini karşıladım. Teşekkür ederim; isterseniz şimdi canlı gösterebilirim.")
+Yazi $s 72 446 600 34 "Teşekkürler · sorular" 24 $BEYAZ $false 1 $BASLIK_FONT | Out-Null
+Yazi $s 560 452 330 22 "36/36 test geçti · kırılma provası 15/15" 13 $BUZ $false 3 | Out-Null
+Alt $s 6
+Not $s ("(≈20 sn, sonra uygulamaya geç) Üç bulgu: Geri Dönüşüm Kutusu'na 20 MB taşıdım, boş alan artmadı, çünkü taşıma bir yeniden adlandırma; yer ancak kalıcı silince açıldı. " +
+"Dosya boyutlarının toplamı 92 MB derken diskte 26 MB yer kaplıyor. Linux ve macOS'ta açık dosya da silinebiliyor, yani kilit sorunu Windows'a özgü. " +
+"Şimdi canlı göstereceğim: önce Bu bilgisayar modunda tarayıp Windows'la karşılaştıracağım, sonra Demo modunda kilit ve taşımayı göstereceğim. (Akış: DEMO_SENARYOSU.md)")
 
 $pres.SaveAs($Cikti)
 $pres.SaveAs([IO.Path]::ChangeExtension($Cikti, ".pdf"), 32)

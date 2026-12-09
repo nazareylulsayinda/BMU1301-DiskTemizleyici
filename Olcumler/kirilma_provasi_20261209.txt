@@ -1,0 +1,28 @@
+﻿KIRILMA KARTI PROVASI — 09.12.2026, bu bilgisayar (Windows 11, standart kullanıcı)
+Kartlar: 1 (tutan process öldürülür), 3 (taramadan sonra değişen/silinen dosya), 5 (tarama yarıda durdurulur).
+Yöntem: arayüz (AnaForm) gerçek kodla açıldı; Tara / Taşı / Kapatınca tekrar dene / Durdur düğmelerinin Click olayı tetiklendi,
+onay pencerelerine 'Evet' verildi. Taşıma YALNIZ %TEMP%\DiskTemizleyici_Demo içindeki KilitTutucu'nun ürettiği deneme dosyalarıyla yapıldı.
+Kart 5'teki tarama 'Bu bilgisayar' modundadır ve yalnız okur. Aynı prova önce gerçek fare tıklamasıyla da 14/14 geçti;
+o provada bulunan 'atlanan dosya işaretli kalıyor' tutarsızlığı düzeltildi (TasimaIslemi.cs, test TasimadaAtlananDosyalarinIsaretiKalkar).
+Bu dosya düzeltmeden sonraki provanın çıktısıdır.
+
+KilitTutucu PID 26076 başlatıldı (demo dosyalarını üretti, kilitli_demo.tmp'yi FileShare.None ile tutuyor).
+GEÇTİ  Demo taraması yalnız demo klasörünü taradı (40 dosya, 40 işaretli)
+Kart 3 hazırlığı: tarama bittikten sonra demo_01.tmp dosyasına satır eklendi, demo_02.tmp silindi.
+GEÇTİ  Kart 3: onay metni katalogdaki kalıpta ("40 dosya, 92,3 MB Geri Dönüşüm Kutusu'na taşınacak. Onaylıyor musunuz?")
+GEÇTİ  Kart 3: değişen dosya taşınmadı, durumu 'Değişti' (durum: Degisti, açıklama: Taramadan sonra değişti (boyut/tarih farklı) → güvenlik için atlandı)
+GEÇTİ  Kart 3: silinen dosya 'Bulunamadı' (durum: Bulunamadi, açıklama: Dosya artık yok)
+GEÇTİ  Kart 1 öncesi: kilitli dosya taşınmadı, durumu 'Kilitli' (hata 32: Paylaşım ihlali (32): başka bir process dosyayı FILE_SHARE_DELETE vermeden açık tutuyor)
+GEÇTİ  Kart 3: atlanan dosyaların işareti kaldırıldı (özetle tutarlı) 
+GEÇTİ  Diğer demo dosyaları kutuya taşındı (37 dosya)
+'Kilitli dosyalar' sorusu 1 kez çıktı ve 'Hayır' ile kapatıldı.
+GEÇTİ  Kart 1: Restart Manager tutan process'i buldu (liste: KilitTutucu, PID 26076; başlatılan PID 26076)
+GEÇTİ  Kart 1: process yaşarken 'tekrar dene' → hâlâ kilitli ("[12:07:49] Hâlâ kilitli → Paylaşım ihlali (32): başka bir process dosyayı FILE_SHARE_DELETE vermeden açık tutuyor
+%TEMP%\DiskTemizleyici_Demo\kilitli_demo.tmp")
+KilitTutucu (PID 26076) dışarıdan sonlandırıldı (TerminateProcess). Çıktı kodu: -1.
+GEÇTİ  Kart 1: process öldükten sonra 'tekrar dene' → onay → kutuya taşındı (durum: Tasindi; mesaj: "[12:07:53] Kilitli dosya yok. Demo için: Temizlik → 'Demo verisi oluştur' → 'Kilit tutucuyu başlat' → 'Tara' → 'Taşı'. Ya da 'Taranan dosyalarda kilit ara'.")
+GEÇTİ  Kart 1: program çökmedi, pencere açık 
+GEÇTİ  Kart 5: tarama sürerken 'Durdur' düğmesi göründü ve basıldı 
+GEÇTİ  Kart 5: tarama iptal edildi, o ana kadar bulunanlar listede kaldı (22392 dosya; özet: "Durduruldu — o ana kadar bulunanlar listede. Son 24 saatte değişen 186 dosya kullanılıyor olabilir; işaretsiz bırakıldı. Bu bilgisayar modunda dosyalar işaretsiz gelir; taşımak istediklerinizi siz seçin.")
+GEÇTİ  Kart 5: 'Bu bilgisayar' modunda hiçbir dosya işaretli değil 
+GEÇTİ  Kart 5: program yeniden tarama yapabilir durumda 

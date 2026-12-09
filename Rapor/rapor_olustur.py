@@ -251,8 +251,8 @@ sil(30, 31)
 o = el[33]
 baslik2(o, '2.1 Dokunulan işletim sistemi mekanizmaları')
 yeni_p(o, '**Dosya sistemi (NTFS):** dizin numaralandırma, MFT kaydı, küme (cluster) ayırma, NTFS sıkıştırması, seyrek (sparse) '
-          'dosya ve hard link. **Handle ve paylaşım kipi:** bir dosyayı açan process\'in verdiği FILE_SHARE_* bayrakları, '
-          'sonraki açılışlarda I/O Manager tarafından (IoCheckShareAccess) denetlenir. **System call yolu:** Win32 → ntdll → '
+          'dosya ve hard link [1]. **Handle ve paylaşım kipi:** bir dosyayı açan process\'in verdiği FILE_SHARE_* bayrakları, '
+          'sonraki açılışlarda I/O Manager tarafından (IoCheckShareAccess) denetlenir [2]. **System call yolu:** Win32 → ntdll → '
           'syscall → I/O Manager → NTFS sürücüsüne IRP. **Kayıt defteri ve açılış:** MoveFileEx\'in yazdığı '
           'PendingFileRenameOperations değeri, açılışta Session Manager (smss.exe) tarafından uygulanır. **Güvenlik:** ACL, UAC, '
           'bütünlük düzeyi (Mandatory Integrity Control) ve UIPI. **Process/thread:** tarama ve taşıma arka plan thread\'inde, '
@@ -262,8 +262,8 @@ yeni_p(o, 'Çözüm üç projeden oluşur: WinForms uygulaması DiskTemizleyici,
           'KilitTutucu ve xUnit test projesi. Uygulama Tarama, Silme, Kilit, Alan, Ölçüm ve Arayüz modüllerine ayrılır; bütün '
           'Win32 bildirimleri tek dosyada (Native/NativeMethods.cs) SetLastError ve SafeHandle ile tutulur (Şekil 1). Ana akış: '
           '**tara → önizle → ön denetim → onay → kutuya taşı → sonuç ve ölçüm.** Kilitli kalan dosya için akış: **Restart '
-          'Manager ile tutanı göster → kullanıcı kapatınca tekrar dene ya da yeniden başlatmada sil**. Aynı sınıflar arayüzden '
-          've rapor ölçümleri için komut satırından (--tara, --bukum, --karsilastir, --alan, --tasima-olc) çağrılır.')
+          'Manager ile tutanı göster → kullanıcı kapatınca tekrar dene ya da yeniden başlatmada sil**. Aynı sınıflar komut satırından da '
+          'çağrılır (Ek).')
 resim(el[35], os.path.join(GORSEL, 'sekil_mimari.png'), 12.5)
 sil(35)
 metni_degistir(P(36), '[Sistemin mimarisi]', 'Sistemin mimarisi: kullanıcı modu modülleri, Win32/ntdll katmanı ve dokunulan kernel bileşenleri')
@@ -276,13 +276,10 @@ yeni_p(o, 'Beyaz liste yalnız katalogdaki klasörleri ve desenleri içerir (%TE
           'hemen önce dosya yeniden denetlenir (var mı, boyutu/tarihi değişti mi, yolda reparse point var mı, kilitli mi). Son 24 '
           'saatte değişen dosyalar işaretsiz gelir; kuru çalıştırma modu vardır. Onay metni: "X dosya, Y MB Geri Dönüşüm '
           'Kutusu\'na taşınacak. Onaylıyor musunuz?" (varsayılan düğme Vazgeç).')
-yeni_p(o, 'Arayüzün başlık çubuğunda iki çalışma modu vardır. **Demo** modunda yalnız programın kendi ürettiği deneme '
-          'dosyalarının bulunduğu %TEMP%\\DiskTemizleyici_Demo taranır; ekranda kullanıcı adı ve kullanıcı klasörü '
-          '"%TEMP%", "%USERPROFILE%" biçiminde gizlenir (yalnız görüntü; işlemler gerçek yollarla yapılır). **Bu bilgisayar** '
-          'modunda gerçek kategoriler taranır ve tarama sonrası **hiçbir dosya işaretli gelmez**: taşınacak dosyayı kullanıcı '
-          'kendisi seçer. İki mod aynı tarama, ön denetim ve taşıma kodunu çalıştırır; fark yalnız taranan klasör ve '
-          'varsayılan seçimdir. Böylece aracın gerçek bilgisayarda çalıştığı salt okuma ile gösterilir, dosya değiştiren '
-          'işlemler ise deneme dosyalarıyla yapılır.')
+yeni_p(o, 'Başlık çubuğunda iki çalışma modu vardır. **Demo** modu yalnız aracın ürettiği deneme dosyalarını '
+          '(%TEMP%\\DiskTemizleyici_Demo) tarar ve ekranda kullanıcı adını ve klasör yollarını gizler (yalnız görüntü). '
+          '**Bu bilgisayar** modu gerçek kategorileri tarar ve **hiçbir dosyayı kendiliğinden işaretlemez**. İki mod aynı '
+          'tarama, ön denetim ve taşıma kodunu çalıştırır; dosya değiştiren işlemler deneme dosyalarıyla gösterilir.')
 baslik2(o, '2.4 Çalışma ortamı')
 yeni_p(o, 'Kendi bilgisayarım (sanal makine yok): Intel Core i7-12650H, 15,7 GB RAM, Micron 3400 NVMe SSD, Windows 11 Home '
           '10.0.26300, NTFS (küme 4.096 B). Program standart kullanıcı token\'ıyla (Medium bütünlük, TokenElevationTypeLimited) '
@@ -291,18 +288,17 @@ yeni_p(o, 'Kendi bilgisayarım (sanal makine yok): Intel Core i7-12650H, 15,7 GB
 # ============================================================ 3. GERÇEKLEŞTİRME
 o = el[38]
 baslik2(o, '3.1 Dil, araçlar ve çekirdek')
-yeni_p(o, 'C# / .NET 8 (WinForms, x64), Win32 için P/Invoke, kabuk için COM; testler xUnit (35 test). Tarama, FindFirstFileExW\'i '
+yeni_p(o, 'C# / .NET 8 (WinForms, x64), Win32 için P/Invoke, kabuk için COM; testler xUnit (36 test) [10]. Tarama, FindFirstFileExW\'i '
           'FindExInfoBasic + FIND_FIRST_EX_LARGE_FETCH ile, özyineleme yerine açık bir yığınla çağırır. 70.000\'i aşan satır, '
           'ListView VirtualMode ile gösterilir (yalnız ekrandaki satırlar istenir); tarama ve taşıma Task.Run ile arka planda '
-          'çalışır, CancellationToken ile iptal edilebilir. Kutuya taşıma IFileOperation ile, FOFX_RECYCLEONDELETE | '
+          'çalışır, CancellationToken ile iptal edilebilir. Kutuya taşıma IFileOperation [6] ile, FOFX_RECYCLEONDELETE | '
           'FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI | **FOF_WANTNUKEWARNING** bayraklarıyla yapılır; son '
           'bayrak, kutuya sığmayan dosyanın sessizce kalıcı silinmesini önler. Dosya başına sonuç '
           'IFileOperationProgressSink.PostDeleteItem ile alınır; başarısızlıkta SHFileOperationW yedeği vardır. '
-          'Arayüz sol menülü yedi sayfadan oluşur (Genel bakış, Temizlik, Kilitli dosyalar, Yeniden başlatma kuyruğu, Alan '
-          'analizi, Ölçümler, Hakkında); açık ve karanlık tema arasında geçilebilir, seçilen tema ve mod '
-          '%LOCALAPPDATA%\\DiskTemizleyici\\ayarlar.txt dosyasında saklanır.')
+          'Arayüz sol menülü yedi sayfadır; açık ve karanlık tema vardır. ListView, VirtualMode\'da grup göstermediği için '
+          'katalogdaki kategori gruplaması yerine kategori sütunu ve kategori süzgeci kullanılır.')
 baslik2(o, '3.2 Bükümler: kilitli dosya, tutan process, yeniden başlatmada silme (B1–B3)')
-yeni_p(o, '**B1.** Silmeden önce dosya, silmenin isteyeceği hakla açılmaya çalışılır (Kod 1). GENERIC_READ + paylaşım 0 '
+yeni_p(o, '**B1.** Silmeden önce dosya, silmenin isteyeceği hakla açılmaya çalışılır [3] (Kod 1). GENERIC_READ + paylaşım 0 '
           'yöntemi, silmeye izin vererek açılmış dosyaları da yanlışlıkla "kilitli" sayacağı için kullanılmadı. Kilitli dosyayı '
           'IFileOperation ile taşıma denemesi 0x80270027 döndürdü; bu kabuk kopyalama motorunun kendi kodudur, Win32 kodu gibi '
           'yorumlanmaz. Bu yüzden başarısız her dosya sondayla yeniden denetlenip gerçek neden (32) gösterilir.')
@@ -315,7 +311,7 @@ kod(o, ['// Kod 1 — Silinebilirlik sondası (Silme/KilitSondaci.cs, kısaltıl
         '    if (!h.Handle.IsInvalid) return new(DosyaDurumu.Bekliyor, 0, "Silinebilir");',
         '    return HataYorumla(Marshal.GetLastWin32Error());  // 32/33 Kilitli · 5 Erişim · 2/3 Yok',
         '}'])
-yeni_p(o, '**B2.** Dosyayı tutan process Restart Manager ile bulunur (Kod 2): her dosya için ayrı oturum açılır, RmGetList önce '
+yeni_p(o, '**B2.** Dosyayı tutan process Restart Manager [4] ile bulunur (Kod 2): her dosya için ayrı oturum açılır, RmGetList önce '
           'boş diziyle çağrılır, ERROR_MORE_DATA (234) dönerse dizi büyütülüp yeniden istenir; oturum finally içinde kapatılır. '
           'PID, ad, uygulama türü ve exe yolu gösterilir; araç process\'i asla kapatmaz, yalnız Görev Yöneticisi\'ni açabilir.')
 kod(o, ['// Kod 2 — Dosyayı kim tutuyor? (Kilit/RestartManagerSorgu.cs, kısaltılmış)',
@@ -330,14 +326,13 @@ kod(o, ['// Kod 2 — Dosyayı kim tutuyor? (Kilit/RestartManagerSorgu.cs, kısa
         '    }   // dizi[i]: dwProcessId, strAppName, ApplicationType',
         '} finally { NativeMethods.RmEndSession(oturum); }'])
 yeni_p(o, '**B3.** "Yeniden başlatmada sil", ayrı bir onaydan ("Bu dosya bilgisayar yeniden başladığında, programlar açılmadan önce '
-          'kalıcı olarak silinecek. Geri alınamaz.") sonra MoveFileExW(yol, NULL, MOVEFILE_DELAY_UNTIL_REBOOT) çağırır. Eklenen '
+          'kalıcı olarak silinecek. Geri alınamaz.") sonra MoveFileExW(yol, NULL, MOVEFILE_DELAY_UNTIL_REBOOT) çağırır [5]. Eklenen '
           'yol ayrı bir dosyada tutulur; "geri al" yalnız bu aracın girdisine uygulanır. Kuyruk, .NET Registry sınıfı boş '
           'dizeleri ("sil" anlamındaki boş hedefi) kaybedebileceği için RegGetValueW ile ham bayt olarak okunup \\0\'a göre '
-          'çiftlere bölünür: boş hedef = sil, "!" öneki = üzerine yaz. Bu bilgisayardaki girdilerde görülen belgelenmemiş "*1"/"*2" '
-          'öneki yorumlanmaz, ayrı sütunda ham hâliyle gösterilir.')
+          'çiftlere bölünür: boş hedef = sil, "!" öneki = üzerine yaz.')
 baslik2(o, '3.3 Alan analizi (B4) ve kayıt defteri temizliğinin yapılmaması (B5)')
 yeni_p(o, '**B4.** Her dosya FILE_READ_ATTRIBUTES ve tam paylaşımla açılır (kilitli dosyada da çalışır); '
-          'GetFileInformationByHandleEx(FileStandardInfo) mantıksal boyutu (EndOfFile), ayrılan alanı (AllocationSize) ve link '
+          'GetFileInformationByHandleEx(FileStandardInfo) [7] mantıksal boyutu (EndOfFile), ayrılan alanı (AllocationSize) ve link '
           'sayısını, FileCompressionInfo sıkıştırılmış boyutu verir; küme boyutu GetDiskFreeSpaceW ile alınır. Ölçüm sırasında '
           'bulunan önemli ayrıntı: NTFS, MFT içinde duran küçük dosyalarda AllocationSize\'ı 0 değil 8 bayta yuvarlanmış boyut '
           'olarak döndürür (65 B → 72 B). Sınıflandırma bu yüzden Kod 3\'teki kuralla yapılır.')
@@ -404,8 +399,8 @@ for v in satirlar:
         hucre_yaz(row.cells[j], str(deger))
         if j in (2, 3, 4): row.cells[j].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
 o = el[46]   # Tablo 1'den sonra, 5. bölüm başlığından önce
-yeni_p(o, f'**Bulgu 1 — iş kernel\'de:** tarama süresinin %{tr(tKP[0])}\'i kernel modunda geçti. Programın asıl işi dizin okumak ve '
-          'dosya bilgisi sorgulamaktır; bunları NTFS yapar, kullanıcı kodu yalnız sonucu listeye ekler. '
+yeni_p(o, f'**Bulgu 1 — iş kernel\'de:** tarama süresinin %{tr(tKP[0])}\'i kernel modunda geçti: asıl işi (dizin okuma, '
+          'dosya bilgisi) NTFS yapar. '
           f'**Bulgu 2 — taşımak yer açmaz:** {N_TAS} tekrarın hepsinde kutu tam 20 MB büyüdü, boş alan ise '
           f'{tr(tasBos[0] / 1024, 1)} ± {tr(tasBos[1] / 1024, 1)} KB azaldı (kutunun $I meta dosyaları ve o anki diğer disk '
           f'etkinliği). Yer ancak kutudan kalıcı silmede açıldı (+{tr(silBos[0] / 1048576, 2)} MB). Nedeni: aynı birimde kutuya '
@@ -429,14 +424,14 @@ yeni_p(o, 'CreateFileW ve CloseHandle sayılarının eşit olması (açılan her
           'doğrulama adımları OLCUM_REHBERI.md\'de verilmiştir.')
 
 baslik2(o, '4.3 Kilitli dosya, Restart Manager ve kuyruk (B1–B3)')
-yeni_p(o, f'KilitTutucu dosyayı FileShare.None ile açtıktan sonra: sonda **hata 32** döndürdü; IFileOperation 0x80270027 döndürdü ve '
-          f'yeniden denetim gerçek nedeni (32) buldu; Restart Manager tutan process\'i **KilitTutucu, "Konsol uygulaması"** olarak '
+yeni_p(o, f'KilitTutucu dosyayı FileShare.None ile açtıktan sonra: sonda **hata 32** döndürdü (kutuya taşıma 0x80270027, '
+          f'yeniden denetimde yine 32); Restart Manager tutan process\'i **KilitTutucu, "Konsol uygulaması"** olarak '
           f'buldu ve PID\'i ({RM_PID}) bizim başlattığımız process\'in PID\'iyle eşleşti (Şekil 3). Standart kullanıcıda '
           'MoveFileExW(DELAY_UNTIL_REBOOT) **ERROR_ACCESS_DENIED (5)** döndürdü: değer HKLM\\…\\Session Manager altındadır ve ACL\'i '
           f'yalnız Administrators ve SYSTEM\'e yazma izni verir; Medium bütünlüklü token bu denetimi geçemez. Kuyrukta önceden '
-          f'bulunan {KUYRUK} girdi (Edge, Chrome, Copilot, OneDrive güncellemeleri) yalnız listelendi; deneme öncesi ve sonrası '
+          f'bulunan {KUYRUK} girdi (başka yazılımların) yalnız listelendi; deneme öncesi ve sonrası '
           'sayı aynı kaldı.')
-resim(o, os.path.join(GORSEL, 'ekran_kilitli.png'), 15.5)
+resim(o, os.path.join(GORSEL, 'ekran_kilitli.png'), 14.5)
 alt_yazi(o, 'Şekil 3. Kilitli dosyalar sayfası (Demo modu): hata 32 ve Restart Manager\'ın bulduğu tutan process (PID, tür, exe yolu). '
             'Ekran görüntüsü ayrı bir çalıştırmadandır; PID her çalıştırmada değişir, eşleşme her seferinde aynı biçimde denetlenir.')
 
@@ -467,7 +462,7 @@ yeni_p(o, 'Program asInvoker bildirimiyle Medium bütünlük düzeyinde ve UAC s
           'ACL\'ini token\'daki SID\'ler ve bütünlük etiketiyle karşılaştırır (Security Reference Monitor). UIPI, Medium bir '
           'process\'in High bir pencereye mesaj göndermesini engellediği için yükseltme yeni bir process (runas) ile yapılır; ret '
           'ERROR_CANCELLED (1223) verir. Aynı işlev ailesinin '
-          'diğer işletim sistemlerindeki karşılığı Tablo 4 ve Şekil 4\'tedir.')
+          'diğer işletim sistemlerindeki karşılığı Tablo 4 ve Şekil 4\'tedir [9].')
 alt_yazi(o, 'Tablo 4. Aynı işlev ailesinin beş işletim sisteminde karşılığı')
 os_sat = [
     ('Açık dosyayı silmek', 'Paylaşım kipi izin vermezse reddedilir (32)', 'unlink başarılı; veri son handle kapanınca boşalır', 'POSIX unlink (Linux gibi)', 'Uygulama başkasının dosyasına erişemez', 'Yalnız kendi sandbox kabı'),
@@ -477,19 +472,17 @@ os_sat = [
     ('Yetki modeli', 'ACL + UAC + bütünlük düzeyi', 'Unix izinleri, root, SELinux/AppArmor', 'SIP + Tam Disk Erişimi (TCC)', 'Uygulama başına UID + SELinux + FUSE', 'Sandbox + kullanıcı onayı (PhotoKit)'),
 ]
 tablo(o, ['', 'Windows (064)', 'Linux (065)', 'macOS (066)', 'Android (067)', 'iOS (068)'], os_sat, [1272, 1640, 1640, 1520, 1500, 1500], kalin_ilk=True)
-resim(o, os.path.join(GORSEL, 'sekil_os.png'), 16)
+resim(o, os.path.join(GORSEL, 'sekil_os.png'), 14)
 alt_yazi(o, 'Şekil 4. Kilitli dosya ve alan sorununun beş işletim sistemindeki mekanizması')
 
 baslik2(o, '4.6 Hata altında deneme (dayanıklılık, C6)')
-yeni_p(o, 'Otomatik testlerle her derlemede sınananlar (35/35 geçti): tarama ile taşıma arasında **değişen** dosya "Değişti", '
-          '**silinen** dosya "Bulunamadı" olur ve taşınmaz; tarama **iptal** edildiğinde bulunanlar korunur ve ölçüm yine yazılır; '
-          'junction arkasındaki dosya listeye gelmez ve taşıma öncesi denetimde reddedilir; ".." kaçışı ve beyaz liste dışı yol '
-          'reddedilir; kuru çalıştırmada hiçbir dosya taşınmaz; kilitli dosya kutuya taşınmaz ve gerçek neden bulunur; "kutudan '
-          'kalıcı sil" kutu dışındaki bir yola dokunmaz. Gerçek çalıştırmada görülen: **yetkisiz** kalınca hata 5 ve açıklaması, '
-          'kayda hiçbir şey yazılmaması. **Disk dolu** durumu canlı denenmedi (C: sürücüsünü doldurmak risklidir): tarama salt okumadır, '
-          'taşıma veri kopyalamayan bir yeniden adlandırmadır; ölçüm dosyası yazılamazsa ERROR_DISK_FULL (112) yakalanıp kullanıcıya '
-          'söylenir. **Tutan process\'in öldürülmesi** ve **kutunun dolu olması** (FOF_WANTNUKEWARNING) senaryoları KIRILMA_TESTI.md\'de '
-          'adım adım tanımlıdır; sunum öncesi provası yapılacaktır.')
+yeni_p(o, 'Otomatik testlerde (36/36 geçti): taramadan sonra **değişen** ya da **silinen** dosya taşınmaz; '
+          '**iptal** edilen taramada bulunanlar ve ölçüm korunur; junction arkası, ".." kaçışı ve beyaz liste dışı '
+          'yol reddedilir; kuru çalıştırmada hiçbir dosya taşınmaz; kilitli dosya taşınmaz ve gerçek nedeni bulunur. Gerçek '
+          'çalıştırmada **yetkisiz** kalınca hata 5 alındı, kayda hiçbir şey yazılmadı. **Disk dolu** canlı denenmedi (riskli): '
+          'tarama salt okur, taşıma veri kopyalamaz; ölçüm dosyası yazılamazsa ERROR_DISK_FULL (112) kullanıcıya söylenir. '
+          '**Tutan process\'in öldürülmesi**, değişen/silinen dosya ve iptal arayüzde de prova edildi (09.12.2026, 15/15 geçti; '
+          'Olcumler/kirilma_provasi_20261209.txt). **Kutunun dolu olması** (FOF_WANTNUKEWARNING) yalnız tanımlıdır, denenmedi.')
 sil(41, 42)
 
 # ============================================================ 5. GÖREV KARŞILAMA TABLOSU
@@ -502,7 +495,7 @@ GOREV = [
     ('Büküm 4 (B4)', 'Mantıksal boyutu diskte kaplanan alanla karşılaştır (küme, NTFS sıkıştırması)', 'Tamam', 'AlanAnalizcisi.cs; Tablo 3'),
     ('Büküm 5 (B5)', 'Registry temizliği yapma ve nedenini açıkla', 'Tamam', 'Bölüm 3.3; Hakkında sekmesi'),
     ('Ölçüm ve kanıt', 'İki ölçülebilir büyüklük, en az 5 tekrar, karşılaştırma', 'Tamam', 'Tablo 1; Şekil 2; Olcumler/*.csv'),
-    ('Dayanıklılık', 'Hata altında deneme', 'Kısmen', 'Bölüm 4.6; 35 test; elle provalar KIRILMA_TESTI.md'),
+    ('Dayanıklılık', 'Hata altında deneme', 'Kısmen', 'Bölüm 4.6; 36 test; elle provalar KIRILMA_TESTI.md'),
     ('C1', 'System call izi: en sık 10 çağrı ve API → kernel yolu (Process Monitor ya da WPR)', 'Kısmen', 'Tablo 2 (uygulama içi sayaç); Process Monitor kaydı eklenecek'),
     ('C2', 'User/kernel modu: CPU süresinin kernel payı, bağlam değişimi', 'Tamam', 'Tablo 1; SurecOlcer.cs'),
     ('C3', 'İzin modeli: UAC, bütünlük düzeyi, UIPI', 'Tamam', 'Bölüm 4.5; YetkiBilgisi.cs'),
@@ -517,21 +510,18 @@ for v in GOREV:
     row = _Row(tr_, gt)
     for j, deger in enumerate(v): hucre_yaz(row.cells[j], deger)
 o = el[47]
-yeni_p(o, 'Görevler katalogdaki tanım, büküm (B1–B5) ve C grubu zorunlu maddelerinden (C1–C6) alınmıştır. "Kısmen" olan satırlar, '
-          'teslimden önce elle yapılacak provaları (yönetici yetkisiyle MoveFileEx, Process Monitor kaydı, geri yükleme noktası) '
-          'bekleyen maddelerdir; kod tarafı tamamdır.')
+yeni_p(o, 'Görevler katalogdan (tanım, B1–B5, C1–C6) alınmıştır. "Kısmen" satırlar elle yapılacak provaları (yönetici '
+          'yetkisiyle MoveFileEx, Process Monitor kaydı, geri yükleme noktası) bekler; kod tarafı tamamdır.')
 sil(47, 48)
 
 # ============================================================ 6. SONUÇ
 o = el[52]
-yeni_p(o, 'Başarı ölçütlerinin dördü de karşılandı: kilitli dosyada hata 32 ve tutan process\'in doğru PID\'i gösterildi; beyaz liste '
-          'dışı, junction arkası ve değişmiş dosyalar testlerde taşınmadı; bütün ölçümler 5 tekrarlı verildi; 72 bini aşan dosyada '
-          'arayüz donmadı. En önemli bulgular: (1) bir temizleyicinin işinin %90\'dan fazlası kernel\'de geçer; (2) Geri Dönüşüm '
-          'Kutusu\'na taşımak yer açmaz, yalnız yeniden adlandırır; (3) dosya boyutlarının toplamı gerçek kullanımı birkaç kat '
-          'abartabilir (MFT içi dosyalar, seyrek dosyalar, sıkıştırma, hard link).')
-yeni_p(o, '**Yapamadıklarım / eksikler:** yeniden başlatmada silmenin yönetici yetkisiyle gerçek açılışta denenmesi ve Process Monitor '
-          'ile IRP düzeyinde iz, teslim öncesi provaya kalmıştır; soğuk önbellek ölçümü yapılmadı. **Sonraki adım:** ETW (WPR) ile '
-          'system call izinin otomatik alınması ve NTFS sıkıştırmasının birim (64 KB) düzeyinde incelenmesi.')
+yeni_p(o, 'Başarı ölçütlerinin dördü de karşılandı: hata 32 ve doğru PID, testlerde taşınmayan riskli '
+          'dosyalar, 5 tekrarlı ölçümler, 72 bin dosyada donmayan arayüz. Bulgular: (1) işin %90\'dan fazlası kernel\'de geçer; (2) Geri Dönüşüm '
+          'Kutusu\'na taşımak yer açmaz; (3) dosya boyutlarının toplamı gerçek kullanımı birkaç kat '
+          'abartabilir (Tablo 3). '
+          '**Eksikler:** yönetici yetkisiyle yeniden başlatmada silme provası ve Process Monitor (IRP) izi teslim öncesine '
+          'kaldı; soğuk önbellek ölçülmedi. **Sonraki adım:** ETW (WPR) ile otomatik system call izi.')
 sil(52, 53)
 
 # ============================================================ KAYNAKLAR
@@ -556,7 +546,7 @@ o = el[59]
 for x in ['Gereken: Windows 10/11 x64, .NET 8 SDK. Yönetici hakkı gerekmez. Proje kısa bir yolda olmalıdır (ör. C:\\BMU1301).']:
     yeni_p(o, x)
 kod(o, ['dotnet build DiskTemizleyici.sln -c Release',
-        'dotnet test  DiskTemizleyici.sln -c Release                 # 35 test',
+        'dotnet test  DiskTemizleyici.sln -c Release                 # 36 test',
         '.\\cikti\\Release\\DiskTemizleyici.exe                         # arayüz',
         '.\\cikti\\Release\\DiskTemizleyici.exe --tara --tekrar 5 | Out-Host   # Tablo 1, 2',
         '.\\cikti\\Release\\DiskTemizleyici.exe --karsilastir $env:TEMP --tekrar 5 | Out-Host   # Şekil 2a',
@@ -570,8 +560,8 @@ yeni_p(o, 'Kod, testler ve belgeler Claude (Anthropic) ile yazılmıştır. Öl�
           'programın kendisiyle alınmış ve CSV dosyalarından rapora aktarılmıştır.')
 sil(62, 63)
 ai = Table(el[64], d)
-AI = [('Claude Code (Claude Opus 5.5)', 'DiskTemizleyici/, KilitTutucu/, Ortak/ (bütün C# kodu ve Türkçe açıklamalar)', 'Kodun yazılması', 'Derleme (0 hata, 0 uyarı); 35 xUnit testi; bu bilgisayarda gerçek çalıştırma ve ekran görüntüleri'),
-      ('Claude Code (Claude Opus 5.5)', 'DiskTemizleyici.Tests/', 'Test senaryoları', 'dotnet test: 35/35 geçti; testler geçici klasörde çalışır'),
+AI = [('Claude Code (Claude Opus 5.5)', 'DiskTemizleyici/, KilitTutucu/, Ortak/ (bütün C# kodu ve Türkçe açıklamalar)', 'Kodun yazılması', 'Derleme (0 hata, 0 uyarı); 36 xUnit testi; bu bilgisayarda gerçek çalıştırma ve ekran görüntüleri'),
+      ('Claude Code (Claude Opus 5.5)', 'DiskTemizleyici.Tests/', 'Test senaryoları', 'dotnet test: 36/36 geçti; testler geçici klasörde çalışır'),
       ('Claude Code (Claude Opus 5.5)', 'BENIOKU, OLCUM_REHBERI, SAVUNMA_NOTLARI, DEMO_SENARYOSU, KIRILMA_TESTI; bu rapor; sunum', 'Metin, şekil ve tablo taslağı', 'Her sayı Olcumler/*.csv dosyalarından betikle okundu; metin öğrenci tarafından okunup kontrol edildi'),
       ('— (yapay zekâ değil)', 'Olcumler/*.csv, *.json, *.txt', 'Ölçüm verisi', 'Program bu bilgisayarda üretti; komutlar Ek\'te')]
 model = ai.rows[1]._tr

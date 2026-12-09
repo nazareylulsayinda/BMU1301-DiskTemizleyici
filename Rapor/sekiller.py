@@ -15,7 +15,7 @@ def ok(ax, x1, y1, x2, y2, renk='#3a4a66'):
 # ---------------- Şekil 1: mimari ----------------
 fig, ax = plt.subplots(figsize=(10, 6.6)); ax.set_xlim(0, 10); ax.set_ylim(0, 6.6); ax.axis('off')
 ax.text(0.05, 6.4, 'KULLANICI MODU  ·  DiskTemizleyici.exe (Medium bütünlük, asInvoker)', fontsize=9, weight='bold', color='#1F3864')
-kutu(ax, 0.1, 5.45, 4.6, 0.75, 'Arayüz (WinForms, 6 sekme)\ntara → önizle → onay → kutuya taşı', '#dbe7f7', kalin=True)
+kutu(ax, 0.1, 5.45, 4.6, 0.75, 'Arayüz (WinForms, 7 sayfa)\ntara → önizle → onay → kutuya taşı', '#dbe7f7', kalin=True)
 kutu(ax, 5.0, 5.45, 2.3, 0.75, 'Komut satırı\n--tara --bukum --alan ...', '#dbe7f7')
 kutu(ax, 7.6, 5.45, 2.3, 0.75, 'KilitTutucu.exe\n(FileShare.None, görünür)', '#fde3c8')
 mod = [('Tarama\nFindFirstFileExW\nbeyaz liste', 0.1), ('Silme\nkilit sondası\nIFileOperation', 1.75), ('Kilit\nRestart Manager\nMoveFileExW', 3.4),

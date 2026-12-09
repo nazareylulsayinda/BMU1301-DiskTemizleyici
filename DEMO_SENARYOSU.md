@@ -1,4 +1,4 @@
-# Demo Senaryosu (4 dakika, canlı)
+# Sunum ve Demo Senaryosu (4 dakika: 6 slayt + canlı demo)
 
 17 Aralık 2026 Perşembe 09:15 · Bilgisayar Lab. 2
 
@@ -23,7 +23,7 @@ Sunum **iki parçalıdır** ve bunun için başlık çubuğunda **[ Demo | Bu bi
 | # | Yapılacak | Neden |
 |---|---|---|
 | 1 | **Geri yükleme noktası** oluştur (KIRILMA_TESTI.md §0) | C6 zorunlu; bir şey ters giderse geri dönüş |
-| 2 | `dotnet build DiskTemizleyici.sln -c Release` ve `dotnet test` (35/35) | Son kod derleniyor mu |
+| 2 | `dotnet build DiskTemizleyici.sln -c Release` ve `dotnet test` (36/36) | Son kod derleniyor mu |
 | 3 | Bilgisayarı **prize** tak, bildirimleri kapat (Odak / Rahatsız etme) | Ölçüm ve görüntü kesilmesin |
 | 4 | Ekran ölçeğini %100–125 yap; projektörde yazıların okunduğunu kontrol et. Gerekirse sağ üstteki ay/güneş düğmesiyle açık temaya geç | Projektörde açık tema daha iyi okunur |
 | 5 | `cikti\Release\DiskTemizleyici.exe`'yi aç; anahtarı **Bu bilgisayar**'a al | Parça A ile başlanır |
@@ -32,77 +32,57 @@ Sunum **iki parçalıdır** ve bunun için başlık çubuğunda **[ Demo | Bu bi
 
 ---
 
-## Dakika dakika
+## Dakika dakika (toplam 4:00 — sonra 3 dk kırılma testi ve sorular)
 
-### 0:00 – 0:20 · Açılış — kim olarak çalışıyorum? (C3)
-- **Genel bakış** sayfası: sol altta **Standart kullanıcı · Medium (Orta) · Sınırlı**; üstte C: boş alan,
-  Geri Dönüşüm Kutusu, yeniden başlatma kuyruğu.
-- Söyle: *"Program yönetici istemeden açılıyor (asInvoker). Kalkanlı düğmeler yönetici ister."*
+Sunum **6 slayt** ve yaklaşık **2 dk 15 sn** sürer; kalan **1 dk 45 sn** canlı demodur.
+Slaytlardaki konuşmacı notlarının başında süreleri yazar. Notları okumayın, kendi cümlenizle söyleyin.
 
-### 0:20 – 1:10 · Parça A — gerçek bilgisayar, yalnız okuma
-1. Anahtar **Bu bilgisayar**'da (yeşil not: *"Tarama yalnız okur; hiçbir dosya onaysız taşınmaz"*).
-2. **Temizlik** → **Tara**. Birkaç saniyede on binlerce dosya gelir (liste donmaz: VirtualMode + arka
-   plan thread'i). Hiçbir dosya işaretli değildir: *"Gerçek bilgisayarda araç kendiliğinden hiçbir şey seçmez."*
-3. **Windows'la karşılaştır** (birini ya da ikisini göster):
-   - Dosya Gezgini → C: boş alanı = Genel bakış'taki **C: boş alan** kartı.
-   - PowerShell'de `%TEMP%`'teki dosya sayısı ≈ "Kullanıcı geçici dosyaları" satırındaki sayı:
-     ```powershell
-     (Get-ChildItem $env:TEMP -Recurse -File -Force -ErrorAction SilentlyContinue).Count
-     ```
-     (08.12.2026 provasında: araç 57.564, PowerShell 57.653. Küçük fark beklenir: araç junction
-     arkasına girmez, bulut yer tutucu dosyaları ve kendi demo klasörünü saymaz, `%TEMP%` de sürekli değişir.)
-   - **Yeniden başlatma kuyruğu** sayfası (15 girdi) = kayıt defterinin kendisi:
-     ```powershell
-     reg query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager" /v PendingFileRenameOperations
-     ```
-     Söyle: *"Bunlar başka yazılımların (Edge, Chrome, Copilot, OneDrive). Hiçbirine dokunmuyorum, yalnız listeliyorum."*
-4. *(İsteğe bağlı, hoca isterse — 30 sn)* Canlı dosya testi: PowerShell'de hocanın söylediği adla bir dosya oluştur:
+### 0:00 – 2:20 · Slaytlar (PowerPoint, sunum modu)
+| Slayt | Süre | Tek cümlelik mesaj |
+|---|---|---|
+| 1 · Kapak | 20 sn | Kim olduğum; araç bulur, sorar, kutuya taşır, kilidi kimin tuttuğunu söyler |
+| 2 · Nasıl çalışır · güvenlik | 25 sn | Tara → İncele → Onayla → Kutuya taşı; beyaz liste, yönetici yok, registry yok |
+| 3 · Büküm B1–B3 | 25 sn | Hata 32 → tutan program (PID eşleşir) → yeniden başlatmada sil standart kullanıcıda hata 5 |
+| 4 · Kanıt: Bu bilgisayar | 25 sn | Araç 73.258, Windows robocopy 73.262 dosya; fark %0,01 |
+| 5 · En önemli ölçüm | 25 sn | 72 bin dosyada CPU süresinin %90,8'i kernel'de; Win32 → ntdll → syscall → NTFS |
+| 6 · Bulgular + demo | 20 sn | Kutu yer açmaz, boyut ≠ alan, kilit Windows'a özgü → **Alt+Tab** ile uygulamaya geç |
+
+### 2:20 – 2:50 · Bu bilgisayar (gerçek, yalnız okur)
+1. Uygulama **Genel bakış**'ta, anahtar **Bu bilgisayar**'da. Sol alt: **Standart kullanıcı · Medium** (C3).
+2. **Temizlik** → **Tara**. On binlerce dosya gelir, hiçbiri işaretli değildir.
+   Söyle: *"Gerçek bilgisayarda araç kendiliğinden hiçbir şey seçmez."*
+3. Önceden açık PowerShell'de (proje klasöründe, komut yazılı hazır dursun) Windows karşılaştırmasını çalıştır (≈ 15 sn):
    ```powershell
-   Set-Content "$env:TEMP\hoca_testi.txt" "deneme"
+   powershell -ExecutionPolicy Bypass -File .\Dogrula-BuBilgisayar.ps1
    ```
-   Araçta **Tara** → arama kutusuna `hoca_testi` yaz → yalnız o satırı işaretle → **Geri Dönüşüm Kutusu'na taşı**
-   → onay → Masaüstündeki **Geri Dönüşüm Kutusu**'nu aç: dosya oradadır, **Geri yükle** ile geri alınır.
+   Betik aynı klasörleri hem araçla hem Windows'un **robocopy /L** (yalnız listeler) komutuyla sayar ve kategori kategori
+   yan yana gösterir. 09.12.2026 provası: araç 73.258, Windows 73.262 dosya (fark %0,01; boyutlar bayt bayt aynı) —
+   `Olcumler/dogrulama_bu_bilgisayar_20261209.txt`. Söyle: *"Sayıyı ben değil, Windows'un kendi aracı doğruluyor."*
 
-### 1:10 – 1:30 · Parça B'ye geçiş — Demo modu
-1. Anahtarı **Demo**'ya al (mor not). Söyle: *"Bundan sonrasında dosya değiştiren her işlemi aracın kendi
-   ürettiği deneme dosyalarıyla yapıyorum."*
-2. **Temizlik** → **Demo verisi oluştur** (20 × 1 MB, sıkıştırılmış, seyrek, MFT içi küçük dosyalar,
-   hard link, junction).
-3. **Kilit tutucuyu başlat** → görünür konsol penceresi açılır, **PID'ini** yazar.
-   Söyle: *"Bu program dosyayı FileShare.None ile açık tutuyor, kimseye silme izni vermiyor."*
-   Konsolu ekranın bir köşesine çek, **Enter'a basma**.
-4. **Tara** → yalnız demo klasörü taranır, 40 dosyanın hepsi işaretli gelir.
+### 2:50 – 3:10 · Demo moduna geç
+1. Anahtarı **Demo**'ya al. Söyle: *"Dosya değiştiren her şeyi aracın kendi deneme dosyalarıyla yapıyorum."*
+2. **Demo verisi oluştur** → **Kilit tutucuyu başlat** (konsol açılır, PID yazar; **Enter'a basma**) → **Tara**.
 
-### 1:30 – 1:50 · Alan analizi (B4)
-- **Alan analizi** → **Demo klasörü (dosya dosya)**.
-- Göster: küçük dosyalar **diskte 0** (MFT içinde), seyrek 64 MB → **0**, sıkıştırılmış günlük çok daha küçük,
-  "küme + 1 bayt" → 2 küme, hard link sayısı 2.
-- Söyle: *"Dosya boyutlarını toplamak 92,3 MB diyor; gerçekte 25,9 MB yer kaplıyor (ekrandaki değerler biraz farklı olabilir)."*
+### 3:10 – 3:35 · Taşı → onay → yer açılmadı (B4)
+1. **Geri Dönüşüm Kutusu'na taşı** → onay metnini göster → **Onayla**.
+2. Sonuç: **Taşınan** ≈ 20 MB, **Diskte açılan** ≈ 0. Söyle: *"Taşımak yeniden adlandırmadır, yer açmaz."*
+3. "1 dosya kilitli" sorusuna **Evet**.
 
-### 1:50 – 2:35 · Taşı → onay → sonuç
-1. **Temizlik** → **Geri Dönüşüm Kutusu'na taşı**.
-2. Onay metnini oku: *"X dosya, Y MB Geri Dönüşüm Kutusu'na taşınacak. Onaylıyor musunuz?"* →
-   (varsayılan düğme Vazgeç) → **Onayla**.
-3. Sonuç ekranı: **Taşınan** ↔ **Diskte gerçekten açılan** (≈ 0 ya da biraz eksi) ↔ **Kutu artışı**.
-   Söyle: *"Taşımak bir yeniden adlandırma; yer açmıyor. Ölçümde 20 MB taşıdım, boş alan 42 KB azaldı."*
-4. (Vakit varsa) **"Bu aracın taşıdığı … dosyayı kutudan KALICI sil ve ölç"** → ayrı onay → boş alan artışı görünür.
-5. 1 dosya kilitli kaldı: *"Kilitli Dosyalar sayfasında göstereyim mi?"* → **Evet**.
+### 3:35 – 4:00 · Kilitli dosya (B1, B2, B3)
+1. `kilitli_demo.tmp`: **hata 32**, tutan process **KilitTutucu**, PID → Görev Yöneticisi'nde **aynı PID** (B1 + B2).
+2. **Yeniden başlatmada sil** → onay → **hata 5 (erişim reddedildi)**: *"Kayıt HKLM'de, standart kullanıcı yazamaz."* (B3 + C3)
+3. Bitiş cümlesi: *"Teşekkürler; sorularınızı ve kırılma testini bekliyorum."*
 
-### 2:35 – 3:20 · Kilitli dosya (B1, B2, B3)
-1. `kilitli_demo.tmp` satırı: **hata 32 (paylaşım ihlali)**, tutan process **KilitTutucu**, PID.
-   Görev Yöneticisi → Ayrıntılar → **KilitTutucu.exe**'nin PID'i **aynı** (B1 + B2, Restart Manager).
-2. **Yeniden başlatmada sil** → kalıcı silme onay metni → **ERROR_ACCESS_DENIED (5)** ve açıklaması:
-   *"HKLM'ye yazar, ACL yalnız yöneticiye izin verir; ben Medium token'la çalışıyorum."* (B3 + C3)
-3. KilitTutucu konsolunda **Enter** → kapanır. **Kapatınca tekrar dene** → onay → dosya **Taşındı** (kutudaki yolu yazar).
-
-### 3:20 – 4:00 · Ölçümler (C1, C2) ve kapanış
-- **Ölçümler** sayfası: son işlemin kernel/user süresi, **kernel payı**, bağlam değişimi, en sık API'ler
-  ve **kernel'e giden yolları**.
-- Kapanış cümlesi: *"Gerçek bilgisayarda 72 bin dosyalık taramada CPU süresinin yaklaşık %90'ı kernel'de (5 tekrar, raporda Tablo 1).
-  Dosya değiştiren her şeyi demo klasöründe gösterdim. Registry'ye dokunmuyorum; nedenini Hakkında
-  sayfasında ve raporda açıkladım."*
-
----
+### Soru / kırılma testi sırasında gösterilebilecek yedekler (sırası önemli değil)
+| Hoca sorarsa | Göster |
+|---|---|
+| "Kilidi bırakınca ne olur?" | KilitTutucu'da **Enter** → **Kapatınca tekrar dene** → dosya **Taşındı** |
+| "Kutudan silince yer açılıyor mu?" | Temizlik → **Bu aracın taşıdığı … dosyayı kutudan KALICI sil ve ölç** → boş alan artar |
+| "Boyut ile kaplanan alan farkı?" | **Alan analizi** → **Demo klasörü**: MFT içi dosyalar 0, seyrek 64 MB → 0, sıkıştırma, hard link 2 |
+| "Kernel süresini nereden ölçüyorsun?" | **Ölçümler** sayfası: kernel/user, bağlam değişimi, en sık API'ler ve kernel yolları |
+| "Kuyruk gerçekten kayıt defteri mi?" | Yeniden başlatma kuyruğu sayfası (15 girdi) ve `reg query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager" /v PendingFileRenameOperations` |
+| "C: boş alanı doğru mu?" | Dosya Gezgini → Bu bilgisayar; Genel bakış'taki kartla karşılaştır |
+| "Gerçek bilgisayarda taşı" | *(İsteğe bağlı, kararı sizin)* `Set-Content "$env:TEMP\hoca_testi.txt" "deneme"` → Bu bilgisayar modunda Tara → aramaya `hoca_testi` → yalnız o satırı işaretle → taşı → Geri Dönüşüm Kutusu'ndan **Geri yükle** |
 
 ## Bir şey ters giderse
 
@@ -114,7 +94,7 @@ Sunum **iki parçalıdır** ve bunun için başlık çubuğunda **[ Demo | Bu bi
 | Tarama çok uzun | **Durdur** → o ana kadar bulunanlar listede kalır (bu da bir kırılma kartı) |
 | Program çöktü / donuyor | Slayttaki ekran görüntüleri + `Olcumler\bukum_*.txt` ile anlat; `%LOCALAPPDATA%\DiskTemizleyici\log.txt`'i göster |
 | UAC penceresi çıktı | "Hayır" de → program `ERROR_CANCELLED (1223)` der ve standart devam eder |
-| Hoca "gerçek bilgisayarda taşı" derse | Parça A'daki `hoca_testi.txt` adımı: yalnız o dosya, Geri Dönüşüm Kutusu'ndan geri yüklenebilir |
+| Hoca "gerçek bilgisayarda taşı" derse | Yedekler tablosundaki `hoca_testi.txt` adımı: yalnız o dosya, Geri Dönüşüm Kutusu'ndan geri yüklenebilir |
 
 ## Komut satırı yedeği (30 saniye)
 

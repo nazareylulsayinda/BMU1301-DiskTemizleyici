@@ -105,6 +105,11 @@ public static class TasimaIslemi
                 case DosyaDurumu.Degisti: rapor.Degisti++; break;
                 case DosyaDurumu.Hata: rapor.Hata++; break;
             }
+            // Gerçek taşımada atlanan dosyanın (kilitli, değişmiş, bulunamayan, erişilemeyen, hatalı) işareti kaldırılır:
+            // ekrandaki onay kutusu "işaretli dosya yok" özetiyle çelişmesin; kullanıcı yeniden taramadan bir daha denenmez.
+            if (!kuruCalistirma && d.Durum is DosyaDurumu.Kilitli or DosyaDurumu.ErisimReddedildi or DosyaDurumu.Bulunamadi
+                                            or DosyaDurumu.Degisti or DosyaDurumu.Hata)
+                d.Secili = false;
         }
 
         rapor.BosSonra = KutuBilgisi.BosAlan();
