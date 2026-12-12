@@ -328,7 +328,9 @@ public sealed partial class AnaForm
         _cipKategori.Visible = _kategoriSuzgeci != null;
         if (_kategoriSuzgeci != null)
         {
-            _cipKategori.Text = _kategoriler.First(k => k.Kimlik == _kategoriSuzgeci).Ad + "  ✕";
+            // Demo modundaki "Demo klasörü" kategorisi _kategoriler listesinde değil; ikisine de bakılır.
+            var kategori = _kategoriler.Append(_demoKategorisi).FirstOrDefault(k => k.Kimlik == _kategoriSuzgeci);
+            _cipKategori.Text = (kategori?.Ad ?? _kategoriSuzgeci) + "  ✕";
             _cipKategori.Secili = true;
         }
         foreach (var s in _kategoriSatirlari.Values) s.Invalidate();
@@ -443,7 +445,8 @@ public sealed partial class AnaForm
     {
         if (_tumDosyalar.Count == 0) { Bilgi("Demo", "Önce 'Tara' ile tarama yapın."); return; }
         foreach (var d in _tumDosyalar)
-            d.Secili = d.Durum == DosyaDurumu.Bekliyor && BeyazListe.AltindaMi(d.Klasor, DemoUretici.DemoKlasoru);
+            // Kuru çalıştırmadan sonra dosyalar "KuruCalistirma" durumundadır ve hâlâ taşınabilir (bkz. Tasinabilir).
+            d.Secili = d.Durum is (DosyaDurumu.Bekliyor or DosyaDurumu.KuruCalistirma) && BeyazListe.AltindaMi(d.Klasor, DemoUretici.DemoKlasoru);
         _kategoriSuzgeci = null;
         _gorunum = ListeGorunumu.Tumu;
         _arama.Kutu.Text = "DiskTemizleyici_Demo";   // arama kutusu listeyi süzer (300 ms sonra)

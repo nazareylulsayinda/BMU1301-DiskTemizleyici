@@ -187,7 +187,13 @@ public sealed partial class AnaForm
     private async Task TaramadaKilitAra()
     {
         var aday = _tumDosyalar.Where(d => d.Durum == DosyaDurumu.Bekliyor).ToList();
-        if (aday.Count == 0) { Bilgi("Kilit ara", "Önce Temizlik sayfasında tarama yapın."); return; }
+        if (aday.Count == 0)
+        {
+            Bilgi("Kilit ara", _tumDosyalar.Count == 0
+                ? "Önce Temizlik sayfasında tarama yapın."
+                : "Taranan listede bekleyen dosya kalmadı (hepsi taşındı ya da denetlendi). Yeni bir tarama yapın.");
+            return;
+        }
         KilitMesaji($"{Bicim.Sayi(aday.Count)} dosyada CreateFileW(DELETE) sondası çalışıyor…");
         int bulunan = await Task.Run(() =>
         {
