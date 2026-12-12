@@ -252,7 +252,7 @@ yeni_p(o, '**Amaç**, işletim sisteminin bu davranışlarını gizlemeyen, öl�
           'listedeki klasörlere dokunur, önce önizleme gösterir, onay alır ve geri alınabilir biçimde kutuya taşır; kilitli dosyada '
           'Windows\'un gerçek hata kodunu ve dosyayı tutan process\'i gösterir; kazanılan alanı, taranan dosya sayısını, süreyi, '
           'kernel/user CPU süresini, bağlam değişimini ve system call sayısını ölçer. Proje, katalogda belirtilen H1, H12 ve H14 '
-          'haftalarının İS kavramlarına dayanır: dosya sistemi, inode ve handle, silme semantiği ve koruma.')
+          'haftalarının İS kavramlarına dayanır: dosya sistemi, inode ve handle, silme semantiği, koruma ve mobilde uygulama yalıtımı.')
 yeni_p(o, '**Kapsam dışı (bilerek):** kayıt defteri temizliği (B5, Bölüm 3.3), process sonlandırma, servis, zamanlanmış görev, '
           'otomatik başlatma ve gizli kip. Program yalnız kullanıcı açınca çalışır ve her işlemi düz metin günlüğe yazar (C5).')
 yeni_p(o, '**Başarı ölçütleri:** (1) kilitli dosyada hata kodu 32 ve tutan process\'in PID\'i, dosyayı kilitleyen demo programının '
@@ -487,12 +487,13 @@ yeni_p(o, 'Program asInvoker bildirimiyle Medium bütünlük düzeyinde ve UAC s
           'ACL\'ini token\'daki SID\'ler ve bütünlük etiketiyle karşılaştırır (Security Reference Monitor). UIPI, Medium bir '
           'process\'in High bir pencereye mesaj göndermesini engellediği için yükseltme yeni bir process (runas) ile yapılır; ret '
           'ERROR_CANCELLED (1223) verir. Aynı işlev ailesinin '
-          'diğer işletim sistemlerindeki karşılığı Tablo 4 ve Şekil 4\'tedir [9].')
+          'diğer işletim sistemlerindeki karşılığı Tablo 4 ve Şekil 4\'tedir [9]; tablonun sütunları ailenin öteki projelerine '
+          'karşılık gelir. 065 (Linux), 066 (macOS) ve 067 (Android) aynı gün (17.12.2026) sunulduğu için karşılaştırma sunumda da yapılır.')
 alt_yazi(o, 'Tablo 4. Aynı işlev ailesinin beş işletim sisteminde karşılığı')
 os_sat = [
     ('Açık dosyayı silmek', 'Paylaşım kipi izin vermezse reddedilir (32)', 'unlink başarılı; veri son handle kapanınca boşalır', 'POSIX unlink (Linux gibi)', 'Uygulama başkasının dosyasına erişemez', 'Yalnız kendi sandbox kabı'),
     ('Kim tutuyor?', 'Restart Manager (RmGetList)', '/proc/*/fd, lsof', 'lsof', 'Root olmadan görülemez', 'Görülemez'),
-    ('Çöp kutusu', '$Recycle.Bin\\<SID>, $R/$I', 'FreeDesktop Trash (files/, info/)', '~/.Trash', 'MediaProvider IS_TRASHED', 'Son Silinenler (Fotoğraflar)'),
+    ('Çöp kutusu', '$Recycle.Bin\\<SID>, $R/$I', 'FreeDesktop Trash (files/, info/)', '~/.Trash', 'MediaProvider IS_TRASHED + sistem onay penceresi', 'Son Silinenler (Fotoğraflar)'),
     ('Alan ayrıntısı', 'Küme, sıkıştırma, seyrek, hard link, MFT içi', 'Blok, inode link sayısı', 'APFS anlık görüntü, klon, temizlenebilir alan', 'Önbellek kotası, sistem boşaltır', 'Temizlenebilir alan, sistem boşaltır'),
     ('Yetki modeli', 'ACL + UAC + bütünlük düzeyi', 'Unix izinleri, root, SELinux/AppArmor', 'SIP + Tam Disk Erişimi (TCC)', 'Uygulama başına UID + SELinux + FUSE', 'Sandbox + kullanıcı onayı (PhotoKit)'),
 ]

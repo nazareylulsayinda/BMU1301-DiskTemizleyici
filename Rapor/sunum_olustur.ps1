@@ -209,7 +209,7 @@ $s = Yeni 6
 Baslik $s "Üç bulgu — ve şimdi canlı demo" "BULGULAR · B4 · C4 · DEMO"
 $bulgu = @(@("−0,04 MB", "Kutuya 20 MB taşıdım, boş alan artmadı. Yer ancak kutudan kalıcı silince açıldı (+20,00 MB)."),
            @("92,3 → 25,9 MB", "Dosya boyutlarının toplamı, diskte kaplanan gerçek alanı birkaç kat abartabilir."),
-           @("Yalnız Windows", "Linux ve macOS'ta açık dosya da silinebilir; kilit sorunu Windows'a özgüdür."))
+           @("Yalnız Windows", "Bugün sunulan 065 Linux ve 066 macOS'ta açık dosya da silinebilir; kilit sorunu Windows'a özgüdür."))
 $x = 48
 foreach ($b in $bulgu) {
   Kutu $s $x 100 276 140 $PANEL | Out-Null
@@ -231,7 +231,7 @@ Yazi $s 72 446 600 34 "Teşekkürler · sorular" 24 $BEYAZ $false 1 $BASLIK_FONT
 Yazi $s 560 452 330 22 "36/36 test geçti · 6 kırılma kartı prova edildi" 13 $BUZ $false 3 | Out-Null
 Alt $s 6
 Not $s ("(≈20 sn, sonra uygulamaya geç) Üç bulgu: Geri Dönüşüm Kutusu'na 20 MB taşıdım, boş alan artmadı, çünkü taşıma bir yeniden adlandırma; yer ancak kalıcı silince açıldı. " +
-"Dosya boyutlarının toplamı 92 MB derken diskte 26 MB yer kaplıyor. Linux ve macOS'ta açık dosya da silinebiliyor, yani kilit sorunu Windows'a özgü. " +
+"Dosya boyutlarının toplamı 92 MB derken diskte 26 MB yer kaplıyor. Bugün sunulan 065 Linux ve 066 macOS projelerinde açık dosya da silinebiliyor, 067 Android'de ise uygulama başkasının dosyasına hiç erişemiyor; yani kilit sorunu Windows'a özgü. " +
 "Şimdi canlı göstereceğim: önce Bu bilgisayar modunda tarayıp Windows'la karşılaştıracağım, sonra Demo modunda kilit ve taşımayı göstereceğim. (Akış: DEMO_SENARYOSU.md)")
 
 $pres.SaveAs($Cikti)
