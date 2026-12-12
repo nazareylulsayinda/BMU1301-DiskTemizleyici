@@ -137,15 +137,15 @@ Program verileri: `%LOCALAPPDATA%\DiskTemizleyici\` (log.txt, Olcumler\, kuyruga
 | Çekirdek: tara → önizle → onay → kutuya taşı | `Tarama/Tarayici.cs`, `Silme/TasimaIslemi.cs`, `Silme/GeriDonusumKutusu.cs` | Test `DosyaKutuyaTasinirVeYalnizBizimkiKutudanSilinir`; `Olcumler/tasima_kutu_*.csv` |
 | B1 Kilitli dosya, gerçek hata kodu | `Silme/KilitSondaci.cs` | `--bukum` çıktısı: hata 32; IFileOperation 0x80270027 |
 | B2 Kim tutuyor (Restart Manager) | `Kilit/RestartManagerSorgu.cs` | `--bukum`: PID + KilitTutucu eşleşti |
-| B3 Yeniden başlatmada sil + kuyruk | `Kilit/YenidenBaslatmaSilici.cs`, `Kilit/BeklemeKuyrugu.cs` | Standart kullanıcıda hata 5; 15 yabancı girdi yalnız listelendi |
+| B3 Yeniden başlatmada sil + kuyruk | `Kilit/YenidenBaslatmaSilici.cs`, `Kilit/BeklemeKuyrugu.cs` | Standart kullanıcıda hata 5; yönetici olarak eklendi + geri alındı (21 → 22 → 21, `Olcumler/yonetici_provasi_20261211.txt`); yabancı girdiler yalnız listelendi |
 | B4 Gerçek kazanılan alan | `Alan/AlanAnalizcisi.cs`, `Alan/AlanRaporu.cs` | `Olcumler/alan_*.csv`, `bukum_alan_dosyalar_*.csv` |
 | B5 Registry temizliği neden yok | Hakkında sayfası, `SAVUNMA_NOTLARI.md` | Gerekçe metni |
-| C1 System call izi (en sık 10 çağrı, API → kernel yolu) | `Olcum/ApiSayaci.cs`, Ölçümler sayfası; Process Monitor adımları OLCUM_REHBERI §2 | `Olcumler/tara_api_top10_*.csv`; Procmon kaydı (elle alınacak) |
+| C1 System call izi (en sık 10 çağrı, API → kernel yolu) | `Olcum/ApiSayaci.cs`, Ölçümler sayfası; Process Monitor adımları OLCUM_REHBERI §2 | `Olcumler/tara_api_top10_*.csv`; Process Monitor izi `Olcumler/procmon_c1_20261211.txt` |
 | C2 User / kernel modu, bağlam değişimi | `Olcum/SurecOlcer.cs`, `Olcum/BaglamDegisimi.cs` | `Olcumler/tara_turlar_*.csv` (5 tekrar) |
 | C3 İzin modeli (UAC, bütünlük düzeyi, UIPI) | `Olcum/YetkiBilgisi.cs`, başlık kartları, "Yönetici olarak yeniden başlat" | `--bukum`: Medium + Limited; MoveFileEx hata 5 |
 | C4 OS karşılaştırması (5 OS) | Hakkında sayfası, SAVUNMA_NOTLARI §9 | Tablo + şema (raporda) |
 | C5 Görünürlük ve rıza | Görünür pencere/konsol, onay pencereleri, günlük; servis/görev/otomatik başlatma yok | `%LOCALAPPDATA%\DiskTemizleyici\log.txt` |
-| C6 Kırılma testine hazırlık | KIRILMA_TESTI.md, testler | 36 test + prova listesi (Kart 1, 3, 5 provası: Olcumler/kirilma_provasi_20261209.txt) + geri yükleme noktası adımları |
+| C6 Kırılma testine hazırlık | KIRILMA_TESTI.md, testler | 36 test + 6 kartın hepsi prova edildi (Olcumler/kirilma_provasi_20261209.txt, kirilma_kart4_20261211.txt, yonetici_provasi_20261211.txt) + geri yükleme noktası 11.12.2026 |
 | Yöntem karşılaştırması (3 numaralandırma yöntemi) | `Olcum/Karsilastirma.cs` | `Olcumler/karsilastir_*.csv` |
 
 ## 7. Bilinen sınırlar (dürüstçe)
@@ -155,7 +155,8 @@ Program verileri: `%LOCALAPPDATA%\DiskTemizleyici\` (log.txt, Olcumler\, kuyruga
 - `GetProcessTimes` çözünürlüğü yaklaşık 15,6 ms'dir; kısa işlemlerin kernel/user değerleri
   bu adımlarla görünür.
 - Yeniden başlatmada silme **yönetici** ister. Standart kullanıcıda hata 5 gösterilir; yönetici
-  ile gerçek yeniden başlatma testi kullanıcının elle yapacağı adımdır (KIRILMA_TESTI.md).
+  olarak kuyruğa ekleme ve geri alma 11.12.2026'da prova edildi. Bilgisayar **gerçekten yeniden
+  başlatılmadı** (bilerek): girdi hemen geri alındı, yeniden başlatmada hiçbir şey silinmedi.
 - Kuyruktaki girdilerde görülen `*1` / `*2` öneki belgelenmemiştir; program onu **yorumlamaz**,
   yalnız ayrı sütunda ham olarak gösterir.
 - OneDrive "yalnız çevrimiçi" dosyaları ve reparse noktaları atlanır (indirme tetiklenmesin diye).

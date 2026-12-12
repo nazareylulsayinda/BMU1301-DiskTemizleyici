@@ -88,7 +88,8 @@ silmeyi **bir sonraki açılışa** bırakır; Windows bunu kayıt defterine yaz
 - Okurken .NET `Registry` sınıfını kullanmadım: REG_MULTI_SZ içindeki **boş dizeleri** (yani "sil"
   anlamındaki boş hedefleri) kaybedebilir. `RegGetValueW` ile ham bayt okuyup `\0`'a göre
   bölüyorum.
-- Bu bilgisayarda kuyrukta zaten **15 girdi** var (Edge, Chrome, Copilot, OneDrive güncellemeleri).
+- Bu bilgisayarda kuyrukta zaten başka yazılımların girdileri var (08.12'de **15**: Edge, Chrome, Copilot,
+  OneDrive güncellemeleri; 11.12'de **21**: yazıcı sürücüsü ve Office yazı tipleri — sayı zamanla değişir).
   Bunlara **asla dokunmuyorum**, yalnız listeliyorum. Kendi eklediğim girdiyi ayrı bir dosyada
   (`kuyruga_eklediklerim.txt`) tutuyorum; "Geri al" yalnız onlara uygulanır.
 - Bulgu: girdilerin başında belgelenmemiş `*1` / `*2` öneki var. Bunu **yorumlamıyorum**, ham
@@ -99,8 +100,9 @@ silmeyi **bir sonraki açılışa** bırakır; Windows bunu kayıt defterine yaz
 
 **Kodda:** `Kilit/YenidenBaslatmaSilici.cs:31` (`Ekle`), `:59` (`GeriAl`);
 `Kilit/BeklemeKuyrugu.cs:94` (`Cozumle`).
-**Kanıt:** `--bukum`: "MoveFileExW → hata 5", "PendingFileRenameOperations: 15 girdi (önce 15);
-bu aracınki: 0". Testler: `KuyrukBosHedefSilDemektir`, `KuyrukUnlemOnekiUzerineYazDemektir`,
+**Kanıt:** `--bukum` standart: "MoveFileExW → hata 5", "PendingFileRenameOperations: 15 girdi (önce 15);
+bu aracınki: 0". Yönetici (11.12.2026, `Olcumler/yonetici_provasi_20261211.txt`): "MoveFileExW(DELAY_UNTIL_REBOOT) → BAŞARILI",
+"22 girdi (önce 21); bu aracınki: 1", sonra "geri alındı … 22 → 21"; önce/sonra 42 dize birebir aynı. Testler: `KuyrukBosHedefSilDemektir`, `KuyrukUnlemOnekiUzerineYazDemektir`,
 `KuyrukKarisikListeVeSondakiCiftSifirDogruBolunur`, `KuyrukYildizOnekiAyiklanir`.
 
 ---
@@ -288,8 +290,9 @@ Katman katman savunma:
    açılmadan siler. Kayıt HKLM'de, ACL'i yalnız yöneticiye yazma izni veriyor; standart kullanıcıda
    hata 5 aldım.
 
-5. **"Kayıttaki diğer 15 girdi ne? Onlara dokundun mu?"**
-   → Edge, Chrome, Copilot, OneDrive güncellemelerinin bıraktığı silme istekleri. Hiçbirine
+5. **"Kayıttaki diğer girdiler ne? Onlara dokundun mu?"**
+   → Başka yazılımların (tarayıcı/OneDrive güncellemeleri, yazıcı sürücüsü, Office yazı tipleri) bıraktığı istekler;
+   sayı zamanla değişir (15 → 21). Hiçbirine
    dokunmadım; yalnız listeledim ve "başka yazılım" diye işaretledim. Geri al yalnız benim
    girdime uygulanır.
 

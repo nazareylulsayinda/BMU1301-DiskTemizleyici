@@ -55,6 +55,8 @@ public class BukumTestleri
         Assert.Equal(DosyaDurumu.Bulunamadi, KilitSondaci.HataYorumla(2).Durum);
         Assert.Contains("Win32 hata 5", GeriDonusumKutusu.HResultAciklama(unchecked((int)0x80070005)));
         Assert.Contains("Win32 kodu DEĞİL", GeriDonusumKutusu.HResultAciklama(unchecked((int)0x80270027)));
+        // Kart 4: kutuya sığmayan dosyada "kalıcı silinsin mi?" sorusuna "Hayır" → 0x00270005 (kullanıcı kararı, hata değil)
+        Assert.Contains("kullanıcı işlemi reddetti", GeriDonusumKutusu.HResultAciklama(0x00270005));
     }
 
     // ------------------------------------------------ B3: kuyruk çözümleyici ------------------------------------------------
@@ -190,6 +192,9 @@ public class BukumTestleri
             Assert.True(NativeMethods.DeviceIoControl(fs.SafeFileHandle, NativeMethods.FSCTL_SET_COMPRESSION, ref bicim, 2, IntPtr.Zero, 0, out _, IntPtr.Zero));
             var satir = Encoding.ASCII.GetBytes("tekrar eden gunluk satiri tekrar eden gunluk satiri\r\n");
             for (int i = 0; i < 20_000; i++) fs.Write(satir);
+            // NTFS veriyi diske yazarken sıkıştırır; önbellekte bekleyen veri henüz sıkıştırılmamış görünebilir.
+            // Ölçmeden önce diske zorla yazdırılır (FlushFileBuffers), yoksa test ara sıra yanlış kalır.
+            fs.Flush(flushToDisk: true);
         }
         var a = AlanAnalizcisi.Olc(y, AlanAnalizcisi.KumeBoyutu(y));
         Assert.Equal(AlanTuru.Sikistirilmis, a.Tur);

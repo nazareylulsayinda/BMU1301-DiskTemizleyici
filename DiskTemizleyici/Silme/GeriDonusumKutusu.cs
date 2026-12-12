@@ -35,6 +35,7 @@ public sealed class KutuSonucu
     public string? KutudakiYol;   // C:\$Recycle.Bin\S-1-5-...\$Rxxxxxx.tmp
     public string Yontem = "";    // "IFileOperation" ya da "SHFileOperationW"
     public string Aciklama = "";
+    public bool KullaniciReddetti; // Windows "kalıcı silinsin mi?" diye sordu ve kullanıcı "Hayır" dedi (Kart 4)
 }
 
 /// <summary>
@@ -98,6 +99,15 @@ public static class GeriDonusumKutusu
         // Başarısız olanlar: önce gerçek nedeni sonda ile öğren; kilit değilse yedek yolu dene.
         foreach (var s in sonuclar.Where(x => !x.Basarili))
         {
+            // Kırılma testi Kart 4: dosya kutuya sığmayınca Windows (FOF_WANTNUKEWARNING) "kalıcı silinsin mi?" diye sorar.
+            // Kullanıcı "Hayır" derse bu bir HATA değil, kullanıcının kararıdır: yedek yol DENENMEZ, yoksa aynı soru
+            // ikinci kez sorulur (09.12 provasında görüldü). Dosya yerinde kalır.
+            if (s.KullaniciReddetti)
+            {
+                s.Aciklama = "Dosya Geri Dönüşüm Kutusu'na sığmadı; Windows kalıcı silmeyi sordu ve 'Hayır' dendi → dosya yerinde bırakıldı " +
+                             $"({HResultAciklama(s.HResult)})";
+                continue;
+            }
             var sonda = KilitSondaci.Sina(s.Yol);
             if (!sonda.Silinebilir)
             {
@@ -160,6 +170,10 @@ public static class GeriDonusumKutusu
                 // Asıl doğruluk ölçütü: dosya eski yerinde artık YOK mu?
                 s.Basarili = s.HResult >= 0 && !File.Exists(s.Yol);
                 if (!s.Basarili && iptal && s.HResult >= 0) s.Aciklama = "İşlem iptal edildi (kullanıcı uyarıyı reddetti)";
+                // Kullanıcı kararı: COPYENGINE "başarı" kodları (0x0027xxxx, ör. 0x00270005 USER_IGNORED), kullanıcı iptali
+                // (0x80270000 COPYENGINE_E_USER_CANCELLED, 0x800704C7 ERROR_CANCELLED) ya da iptal bayrağı + başarı kodu.
+                uint u = unchecked((uint)s.HResult);
+                s.KullaniciReddetti = !s.Basarili && ((u & 0xFFFF0000) == 0x00270000 || u == 0x80270000 || u == 0x800704C7 || (iptal && s.HResult >= 0));
             }
         }
         finally
@@ -193,6 +207,7 @@ public static class GeriDonusumKutusu
         if (u == 0) return "Başarılı";
         if ((u & 0xFFFF0000) == 0x80070000)   // FACILITY_WIN32: alt 16 bit gerçekten Win32 kodudur
             return $"0x{u:X8} (Win32 hata {u & 0xFFFF})";
+        if (u == 0x00270005) return "0x00270005 (COPYENGINE_S_USER_IGNORED: kullanıcı işlemi reddetti)";
         if ((u & 0xFFFF0000) == 0x80270000)   // FACILITY 0x27: kabuk kopyalama motoru (COPYENGINE)
             return $"0x{u:X8} (kabuk kopyalama motoru kodu; Win32 kodu DEĞİL)";
         return $"0x{u:X8}";

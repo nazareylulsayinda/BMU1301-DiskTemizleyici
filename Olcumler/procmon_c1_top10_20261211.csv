@@ -1,0 +1,11 @@
+﻿Sıra;Procmon işlemi;Sayı (2 tarama);Win32 API;ntdll;Kernel
+1;IRP_MJ_CLOSE;173781;(son başvuru bırakılınca);ntdll!NtClose → Object Manager;nesne serbest → NTFS IRP_MJ_CLOSE
+2;CreateFile;171952;CreateFileW (dosya başına, FILE_READ_ATTRIBUTES) + FindFirstFileExW (klasör açma);ntdll!NtCreateFile / NtOpenFile;I/O Manager (IoCheckShareAccess) → NTFS IRP_MJ_CREATE
+3;CloseFile;171913;CloseHandle / FindClose;ntdll!NtClose;Object Manager → NTFS IRP_MJ_CLEANUP
+4;QueryStandardInformationFile;149717;GetFileInformationByHandleEx(FileStandardInfo);ntdll!NtQueryInformationFile;I/O Manager → NTFS IRP_MJ_QUERY_INFORMATION
+5;QueryDirectory;66027;FindFirstFileExW / FindNextFileW (FIND_FIRST_EX_LARGE_FETCH);ntdll!NtQueryDirectoryFileEx;I/O Manager → NTFS IRP_MJ_DIRECTORY_CONTROL
+6;ReadFile;10881;— (araç dosya içeriği OKUMAZ);— (kernel kendisi başlatır);NTFS → paging I/O: $Mft ve dizin indeksi okuma, IRP_MJ_READ
+7;FileSystemControl;1851;(Windows dosya API'sinin iç sorgusu);ntdll!NtFsControlFile;I/O Manager → NTFS IRP_MJ_FILE_SYSTEM_CONTROL
+8;QueryOpen;174;GetFileAttributesW / .NET yol denetimi;ntdll!NtQueryAttributesFile;I/O Manager → NTFS (FastIoQueryOpen)
+9;RegOpenKey;154;RegOpenKeyEx (.NET başlangıcı, ayarlar);ntdll!NtOpenKeyEx;Configuration Manager
+10;RegQueryValue;150;RegQueryValueEx;ntdll!NtQueryValueKey;Configuration Manager

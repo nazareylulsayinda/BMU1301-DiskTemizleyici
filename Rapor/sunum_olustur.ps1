@@ -72,6 +72,7 @@ foreach ($m in @("Gereksiz dosyaları bulur ve önce gösterir", "Onay alıp Ger
   Yazi $s 70 $y 370 22 $m 15 $KOYU | Out-Null
   $y += 28
 }
+Yazi $s 48 384 390 40 "Sorun: sıradan temizleyiciler kilitli dosyada sessizce susar, kutuya taşımayı da ""yer açıldı"" sanır." 13 $GRI | Out-Null
 Yazi $s 48 440 380 22 "Nazar Eylül Sayında · [Öğrenci No]" 16 $KOYU $true 1 $BASLIK_FONT | Out-Null
 Yazi $s 48 464 380 18 "17 Aralık 2026 · Bilgisayar Laboratuvarı 2" 13 $GRI | Out-Null
 Resim $s "$G\ekran_genel.png" 478 130 456 | Out-Null
@@ -124,7 +125,7 @@ foreach ($k in $kart) {
   $y += 102
 }
 Kutu $s 48 434 864 58 $MAVI_ACIK | Out-Null
-Yazi $s 66 446 830 40 "Araç tutan programı yalnızca gösterir, asla kapatmaz. Bu bilgisayardaki yeniden başlatma kuyruğunda başka yazılımların 15 girdisi var: listelenir, dokunulmaz." 14 $LACI | Out-Null
+Yazi $s 66 446 830 40 "Araç tutan programı yalnızca gösterir, asla kapatmaz. Yeniden başlatma kuyruğundaki başka yazılımların girdileri listelenir, dokunulmaz." 14 $LACI | Out-Null
 Alt $s 3
 Not $s ("(≈25 sn) Asıl konu kilitli dosya. Kilit Tutucu adlı küçük programım bir deneme dosyasını açık tutuyor. Silmeye çalışınca Windows hata 32 veriyor: paylaşım ihlali; " +
 "bu kararı kernel'deki I/O Manager veriyor. Sonra Restart Manager ile dosyayı tutan programı buluyorum; PID, Görev Yöneticisi'ndekiyle aynı. Programı kapatmıyorum. " +
@@ -196,11 +197,12 @@ Yazi $s 510 114 384 20 "Bir çağrı kernel'e nasıl iner?" 17 $KOYU $false 1 $B
 Resim $s "$G\sekil_mimari.png" 510 146 384 $false | Out-Null
 Yazi $s 510 400 384 44 "Win32 → ntdll → syscall → I/O Manager → NTFS. Dizin okumayı ve dosya bilgisini asıl kernel yapar." 13 $GRI | Out-Null
 Kutu $s 48 462 864 32 $MAVI_ACIK | Out-Null
-Yazi $s 66 469 830 20 "Ölçüm araçları: GetProcessTimes (kernel/user), NtQuerySystemInformation (bağlam değişimi), her Win32 çağrısı için sayaç" 12.5 $LACI | Out-Null
+Yazi $s 66 469 830 20 "Araçlar: GetProcessTimes · NtQuerySystemInformation · Win32 sayacı · Process Monitor (11.12): dosya açılışları sayaçla birebir" 12.5 $LACI | Out-Null
 Alt $s 5
 Not $s ("(≈25 sn) En önemli ölçümüm: 72 bin dosyalık taramada CPU süresinin yüzde 90,8'i kernel modunda geçiyor. Isınma turu ve 5 tekrarla, benim bilgisayarımda ölçtüm. " +
 "Yani bir temizleyicinin asıl işini, dizin okumayı ve dosya bilgisini, NTFS sürücüsü yapıyor. Sağdaki şekil bir çağrının yolunu gösteriyor: " +
-"Win32, ntdll, syscall, sonra I/O Manager ve NTFS. Süreleri GetProcessTimes ile, bağlam değişimini NtQuerySystemInformation ile ölçtüm.")
+"Win32, ntdll, syscall, sonra I/O Manager ve NTFS. Süreleri GetProcessTimes ile, bağlam değişimini NtQuerySystemInformation ile ölçtüm. " +
+"Sayacımı Microsoft'un Process Monitor aracıyla da doğruladım: her dosya turda tam bir kez açılmış, toplam 149 bin 688. Ama 240 bin dizin okuma çağrısından yalnız 66 bini kernel'e indi; çünkü Windows sonuçları tamponda topluyor.")
 
 # ================================================================ 6. Bulgular + canlı demo (B4, C4)
 $s = Yeni 6
@@ -226,7 +228,7 @@ foreach ($m in $mod) {
   Yazi $s ($x+18) 368 360 56 $m[2] 14.5 $BUZ | Out-Null
 }
 Yazi $s 72 446 600 34 "Teşekkürler · sorular" 24 $BEYAZ $false 1 $BASLIK_FONT | Out-Null
-Yazi $s 560 452 330 22 "36/36 test geçti · kırılma provası 15/15" 13 $BUZ $false 3 | Out-Null
+Yazi $s 560 452 330 22 "36/36 test geçti · 6 kırılma kartı prova edildi" 13 $BUZ $false 3 | Out-Null
 Alt $s 6
 Not $s ("(≈20 sn, sonra uygulamaya geç) Üç bulgu: Geri Dönüşüm Kutusu'na 20 MB taşıdım, boş alan artmadı, çünkü taşıma bir yeniden adlandırma; yer ancak kalıcı silince açıldı. " +
 "Dosya boyutlarının toplamı 92 MB derken diskte 26 MB yer kaplıyor. Linux ve macOS'ta açık dosya da silinebiliyor, yani kilit sorunu Windows'a özgü. " +

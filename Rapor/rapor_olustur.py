@@ -50,6 +50,19 @@ bukum = open(f_bk, encoding='utf-8-sig').read()
 import re
 RM_PID = re.search(r'PID (\d+) · KilitTutucu', bukum).group(1)
 KUYRUK = re.search(r'PendingFileRenameOperations\(\+2\): (\d+) girdi', bukum).group(1)
+# 11.12.2026 yönetici provası (B3 yönetici, C6 geri yükleme noktası, Kart 6) ve Process Monitor izi (C1)
+yon = open(os.path.join(OLC, 'yonetici_provasi_20261211.txt'), encoding='utf-8-sig').read()
+Y_SONRA, Y_ONCE = re.search(r'PendingFileRenameOperations\(\+2\): (\d+) girdi \(önce (\d+)\)', yon).groups()
+assert 'MoveFileExW(DELAY_UNTIL_REBOOT) → BAŞARILI' in yon and 'eklenen girdi geri alındı' in yon and 'Win32 kodu 112' in yon
+pm = open(os.path.join(OLC, 'procmon_c1_20261211.txt'), encoding='utf-8-sig').read()
+PM = lambda desen: re.search(desen, pm).group(1)
+PM_RA = PM(r'"Read Attributes, Synchronize": ([\d.]+)')
+PM_CF = PM(r'CreateFileW ([\d.]+) × 2')
+PM_QSI = PM(r'QueryStandardInformationFile: ([\d.]+)')
+PM_FIND, PM_QD = re.search(r'= [\d.]+ × 2 = ([\d.]+) Win32 çağrısı  ↔  yalnız ([\d.]+) QueryDirectory', pm).groups()
+_mft = re.search(r'([\d.]+)  \$Mft', pm); PM_MFT = _mft.group(1) if _mft else '0'
+_top = [l.split(';')[1] for l in open(os.path.join(OLC, 'procmon_c1_top10_20261211.csv'), encoding='utf-8-sig').read().splitlines()[1:] if l.strip()]
+PM_TOP = ', '.join(_top)
 
 # ============================================================ şablonu aç
 d = docx.Document(SABLON)
@@ -420,8 +433,12 @@ tablo(o, ['#', 'Win32 API', 'Çağrı', 'API → ntdll → kernel yolu'], api_sa
 yeni_p(o, 'CreateFileW ve CloseHandle sayılarının eşit olması (açılan her handle kapatıldı, sızıntı yok) ve FindFirstFileExW = '
           'FindClose = taranan klasör sayısı olması otomatik testle de denetlenir. Her Win32 çağrısı bir system call değildir: '
           'LARGE_FETCH ile FindNextFileW çoğu zaman kernelbase\'in tamponundan döner. Process Monitor ise sürücü düzeyindeki IRP\'leri '
-          'gösterir (ör. CloseHandle → IRP_MJ_CLEANUP + IRP_MJ_CLOSE); bu yüzden iki sayı birebir tutmaz. Process Monitor ile '
-          'doğrulama adımları OLCUM_REHBERI.md\'de verilmiştir.')
+          'gösterir (ör. CloseHandle → IRP_MJ_CLEANUP + IRP_MJ_CLOSE). **Process Monitor ile doğrulama** (11.12.2026, aynı '
+          f'çalıştırmada iki tarama, her biri ≈ {PM_CF} dosya): dosya başına açılış (CreateFile, "Read Attributes") {PM_RA}; '
+          f'bu, iki turun dosya sayısının toplamıyla birebir aynıdır (dosya başına tam bir açılış); QueryStandardInformationFile {PM_QSI}. Dizin okumada Win32 çağrısı {PM_FIND} iken kernel düzeyine yalnız '
+          f'{PM_QD} istek indi (tampon etkisi). En sık 10 işlem, sırasıyla: {PM_TOP}. {PM_MFT} okuma NTFS\'in kendi $Mft '
+          'okumasıdır; araç dosya içeriği okumaz. Tarama standart kullanıcıyla Dosya Gezgini\'nden başlatıldı ve kayıttan '
+          'hiçbir olay ayıklanmadı. Ayrıntılar: Olcumler/procmon_c1_20261211.txt.')
 
 baslik2(o, '4.3 Kilitli dosya, Restart Manager ve kuyruk (B1–B3)')
 yeni_p(o, f'KilitTutucu dosyayı FileShare.None ile açtıktan sonra: sonda **hata 32** döndürdü (kutuya taşıma 0x80270027, '
@@ -429,8 +446,10 @@ yeni_p(o, f'KilitTutucu dosyayı FileShare.None ile açtıktan sonra: sonda **ha
           f'buldu ve PID\'i ({RM_PID}) bizim başlattığımız process\'in PID\'iyle eşleşti (Şekil 3). Standart kullanıcıda '
           'MoveFileExW(DELAY_UNTIL_REBOOT) **ERROR_ACCESS_DENIED (5)** döndürdü: değer HKLM\\…\\Session Manager altındadır ve ACL\'i '
           f'yalnız Administrators ve SYSTEM\'e yazma izni verir; Medium bütünlüklü token bu denetimi geçemez. Kuyrukta önceden '
-          f'bulunan {KUYRUK} girdi (başka yazılımların) yalnız listelendi; deneme öncesi ve sonrası '
-          'sayı aynı kaldı.')
+          f'bulunan {KUYRUK} girdi (08.12.2026; başka yazılımların) yalnız listelendi; deneme öncesi ve sonrası '
+          'sayı aynı kaldı. **Yönetici olarak** (11.12.2026, High token) aynı çağrı başarılı oldu: kuyruk '
+          f'{Y_ONCE} → {Y_SONRA} girdi, aracın girdisi gösterildi ve hemen geri alındı ({Y_SONRA} → {Y_ONCE}); diğer girdiler '
+          'önce/sonra karşılaştırmasında birebir aynı kaldı.')
 resim(o, os.path.join(GORSEL, 'ekran_kilitli.png'), 14.5)
 alt_yazi(o, 'Şekil 3. Kilitli dosyalar sayfası (Demo modu): hata 32 ve Restart Manager\'ın bulduğu tutan process (PID, tür, exe yolu). '
             'Ekran görüntüsü ayrı bir çalıştırmadandır; PID her çalıştırmada değişir, eşleşme her seferinde aynı biçimde denetlenir.')
@@ -479,10 +498,12 @@ baslik2(o, '4.6 Hata altında deneme (dayanıklılık, C6)')
 yeni_p(o, 'Otomatik testlerde (36/36 geçti): taramadan sonra **değişen** ya da **silinen** dosya taşınmaz; '
           '**iptal** edilen taramada bulunanlar ve ölçüm korunur; junction arkası, ".." kaçışı ve beyaz liste dışı '
           'yol reddedilir; kuru çalıştırmada hiçbir dosya taşınmaz; kilitli dosya taşınmaz ve gerçek nedeni bulunur. Gerçek '
-          'çalıştırmada **yetkisiz** kalınca hata 5 alındı, kayda hiçbir şey yazılmadı. **Disk dolu** canlı denenmedi (riskli): '
-          'tarama salt okur, taşıma veri kopyalamaz; ölçüm dosyası yazılamazsa ERROR_DISK_FULL (112) kullanıcıya söylenir. '
-          '**Tutan process\'in öldürülmesi**, değişen/silinen dosya ve iptal arayüzde de prova edildi (09.12.2026, 15/15 geçti; '
-          'Olcumler/kirilma_provasi_20261209.txt). **Kutunun dolu olması** (FOF_WANTNUKEWARNING) yalnız tanımlıdır, denenmedi.')
+          'çalıştırmada **yetkisiz** kalınca hata 5 alındı, kayda hiçbir şey yazılmadı. Altı kırılma kartının hepsi elle prova '
+          'edildi (KIRILMA_TESTI.md): **tutan process öldürülünce** dosya taşındı; değişen/silinen dosya atlandı; iptalde '
+          'bulunanlar korundu (09.12.2026); kutu 1 MB\'a düşürülünce Windows **kalıcı silmeyi sordu**, "Hayır" ile dosya '
+          'yerinde kaldı; 16 MB\'lık sanal disk **doldurulunca** ölçüm yazımı ERROR_DISK_FULL (112) mesajıyla durdu, program '
+          'çökmedi (11.12.2026). Provalar iki hata buldu ve düzeltildi: kutu dolu uyarısı iki kez soruluyordu; komut satırı disk '
+          'dolu nedenini söylemiyordu. Sunumdan önce sistem geri yükleme noktası oluşturuldu.')
 sil(41, 42)
 
 # ============================================================ 5. GÖREV KARŞILAMA TABLOSU
@@ -491,17 +512,17 @@ GOREV = [
     ('Çekirdek', 'Geçici dosya, önbellek ve günlükleri bul; önizle; onayla Geri Dönüşüm Kutusu\'na taşı; kazanılan alan, dosya sayısı, süre ve system call sayısı ölçülür; silinemeyen dosyayı tutan process gösterilir', 'Tamam', 'Tarama/, Silme/; Tablo 1–2; Şekil 2'),
     ('Büküm 1 (B1)', 'Açık tutulan dosyayı silmeyi dene; ERROR_SHARING_VIOLATION yakala', 'Tamam', 'KilitSondaci.cs; Bölüm 4.3; test'),
     ('Büküm 2 (B2)', 'Restart Manager ile tutan process\'i göster', 'Tamam', 'RestartManagerSorgu.cs; Şekil 3'),
-    ('Büküm 3 (B3)', 'MoveFileEx ile silmeyi yeniden başlatmaya bırak, PendingFileRenameOperations\'ta göster', 'Kısmen', 'YenidenBaslatmaSilici.cs; kuyruk okuma ve hata 5 gösterildi; yönetici ile ekleme provası bekliyor'),
+    ('Büküm 3 (B3)', 'MoveFileEx ile silmeyi yeniden başlatmaya bırak, PendingFileRenameOperations\'ta göster', 'Tamam', 'YenidenBaslatmaSilici.cs; Bölüm 4.3: standartta hata 5, yöneticide kuyruğa eklendi ve geri alındı'),
     ('Büküm 4 (B4)', 'Mantıksal boyutu diskte kaplanan alanla karşılaştır (küme, NTFS sıkıştırması)', 'Tamam', 'AlanAnalizcisi.cs; Tablo 3'),
     ('Büküm 5 (B5)', 'Registry temizliği yapma ve nedenini açıkla', 'Tamam', 'Bölüm 3.3; Hakkında sekmesi'),
     ('Ölçüm ve kanıt', 'İki ölçülebilir büyüklük, en az 5 tekrar, karşılaştırma', 'Tamam', 'Tablo 1; Şekil 2; Olcumler/*.csv'),
-    ('Dayanıklılık', 'Hata altında deneme', 'Kısmen', 'Bölüm 4.6; 36 test; elle provalar KIRILMA_TESTI.md'),
-    ('C1', 'System call izi: en sık 10 çağrı ve API → kernel yolu (Process Monitor ya da WPR)', 'Kısmen', 'Tablo 2 (uygulama içi sayaç); Process Monitor kaydı eklenecek'),
+    ('Dayanıklılık', 'Hata altında deneme', 'Tamam', 'Bölüm 4.6; 36 test; 6 kartın elle provası KIRILMA_TESTI.md'),
+    ('C1', 'System call izi: en sık 10 çağrı ve API → kernel yolu (Process Monitor ya da WPR)', 'Tamam', 'Tablo 2 (uygulama içi sayaç); Bölüm 4.2 Process Monitor izi'),
     ('C2', 'User/kernel modu: CPU süresinin kernel payı, bağlam değişimi', 'Tamam', 'Tablo 1; SurecOlcer.cs'),
     ('C3', 'İzin modeli: UAC, bütünlük düzeyi, UIPI', 'Tamam', 'Bölüm 4.5; YetkiBilgisi.cs'),
     ('C4', 'OS karşılaştırması (şema ve tablo)', 'Tamam', 'Tablo 4; Şekil 4'),
     ('C5', 'Görünürlük ve rıza: gizli kip ve kendiliğinden başlama yok', 'Tamam', 'Bölüm 1; görünür KilitTutucu; log.txt'),
-    ('C6', 'Kırılma testine hazırlık; sistem geri yükleme noktası', 'Kısmen', 'KIRILMA_TESTI.md; geri yükleme noktası sunum öncesi'),
+    ('C6', 'Kırılma testine hazırlık; sistem geri yükleme noktası', 'Tamam', 'KIRILMA_TESTI.md; geri yükleme noktası 11.12.2026'),
 ]
 model = gt.rows[1]._tr
 for x in gt.rows[1:]: gt._tbl.remove(x._tr)
@@ -510,8 +531,8 @@ for v in GOREV:
     row = _Row(tr_, gt)
     for j, deger in enumerate(v): hucre_yaz(row.cells[j], deger)
 o = el[47]
-yeni_p(o, 'Görevler katalogdan (tanım, B1–B5, C1–C6) alınmıştır. "Kısmen" satırlar elle yapılacak provaları (yönetici '
-          'yetkisiyle MoveFileEx, Process Monitor kaydı, geri yükleme noktası) bekler; kod tarafı tamamdır.')
+yeni_p(o, 'Görevler katalogdan (tanım, B1–B5, C1–C6) alınmıştır. Her satırın ölçüm ve prova kanıtı depodaki '
+          'Olcumler/ klasöründedir.')
 sil(47, 48)
 
 # ============================================================ 6. SONUÇ
@@ -520,8 +541,8 @@ yeni_p(o, 'Başarı ölçütlerinin dördü de karşılandı: hata 32 ve doğru 
           'dosyalar, 5 tekrarlı ölçümler, 72 bin dosyada donmayan arayüz. Bulgular: (1) işin %90\'dan fazlası kernel\'de geçer; (2) Geri Dönüşüm '
           'Kutusu\'na taşımak yer açmaz; (3) dosya boyutlarının toplamı gerçek kullanımı birkaç kat '
           'abartabilir (Tablo 3). '
-          '**Eksikler:** yönetici yetkisiyle yeniden başlatmada silme provası ve Process Monitor (IRP) izi teslim öncesine '
-          'kaldı; soğuk önbellek ölçülmedi. **Sonraki adım:** ETW (WPR) ile otomatik system call izi.')
+          '**Eksikler:** soğuk önbellek (yeniden başlatma sonrası ilk tarama) ölçülmedi; Process Monitor izi elle alındı. '
+          '**Sonraki adım:** ETW (WPR) ile otomatik system call izi.')
 sil(52, 53)
 
 # ============================================================ KAYNAKLAR

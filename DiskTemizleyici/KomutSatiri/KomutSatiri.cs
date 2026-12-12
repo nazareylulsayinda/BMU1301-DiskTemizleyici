@@ -60,6 +60,15 @@ public static class KomutSatiri
                     Yardim(); return 2;
             }
         }
+        catch (IOException e) when ((e.HResult & 0xFFFF) is 112 or 39)
+        {
+            // Kırılma testi "disk dolu" (Kart 6): ölçüm dosyası yazılamaz → program çökmez, nedenini söyler.
+            // 112 = ERROR_DISK_FULL, 39 = ERROR_HANDLE_DISK_FULL. Taranan/taşınan dosyalara hiçbir etkisi yoktur.
+            Console.WriteLine($"Disk dolu (ERROR_DISK_FULL, Win32 kodu {e.HResult & 0xFFFF}). Ölçüm dosyası '{cikti}' klasörüne yazılamadı; " +
+                              "hiçbir dosyanız etkilenmedi. Biraz yer açıp ya da --cikti ile başka bir klasör verip yeniden deneyin.");
+            Gunlukci.Yaz("Komut satırı: disk dolu, ölçüm yazılamadı: " + e.Message);
+            return 3;
+        }
         catch (Exception e)
         {
             Console.WriteLine("HATA: " + e);

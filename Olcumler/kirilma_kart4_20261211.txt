@@ -1,0 +1,66 @@
+﻿KIRILMA TESTİ KART 4 · Geri Dönüşüm Kutusu dolu / dosya kutuya sığmıyor · 11.12.2026
+Yöntem: C: Geri Dönüşüm Kutusu boyutu geçici olarak 26.421 MB → 1 MB (HKCU BitBucket MaxCapacity); 5 MB'lık demo dosyası
+uygulamanın KENDİ taşıma koduyla (GeriDonusumKutusu.Tasi → IFileOperation, FOF_WANTNUKEWARNING) taşınmaya çalışıldı;
+Windows'un sorusuna "Hayır" verildi. Her denemeden sonra boyut 26.421 MB'a geri alındı (doğrulandı).
+
+--- 1. deneme (düzeltmeden önce): soru İKİ KEZ soruldu ---
+Neden: "Hayır" cevabı 0x00270005 (COPYENGINE_S_USER_IGNORED) döner; kod bunu hata sanıp SHFileOperationW yedek yoluna
+geçiyordu, yedek yol aynı soruyu yeniden sordu. Dosya iki denemede de yerinde kaldı (veri kaybı yok).
+Dosya: kilitli_demo.tmp · 5.242.880 B · var: True
+PENCERE AÇILDI: sınıf #32770 · başlık "Dosya Sil"
+   [Text] Bu dosya geri dönüştürülemeyecek kadar büyük
+
+Dosyayı kalıcı olarak silmek istiyor musunuz?
+   [Button] Evet
+   [Button] Hayır
+   [Text] kilitli_demo.tmp
+   [Text] Tür: TMP Dosyası
+Boyut: 5,00 MB
+Değiştirme tarihi: ‎9.‎12.‎2026 ‏‎23:10
+   [TitleBar] Dosya Sil
+   [MenuBar] Sistem Menü Çubuğu
+   [MenuItem] Sistem
+   [Button] Kapat
+   görüntü: kart4_pencere_1.png
+   Yanıt: Hayır (kalıcı silme reddedildi)
+PENCERE AÇILDI: sınıf #32770 · başlık "Dosya Sil"
+   [Text] Bu dosya geri dönüştürülemeyecek kadar büyük
+
+Dosyayı kalıcı olarak silmek istiyor musunuz?
+   [Button] Evet
+   [Button] Hayır
+   [Text] kilitli_demo.tmp
+   [Text] Tür: TMP Dosyası
+Boyut: 5,00 MB
+Değiştirme tarihi: ‎9.‎12.‎2026 ‏‎23:10
+   [TitleBar] Dosya Sil
+   [MenuBar] Sistem Menü Çubuğu
+   [MenuItem] Sistem
+   [Button] Kapat
+   görüntü: kart4_pencere_2.png
+Sonuç: başarılı = False · HRESULT 0x00270005 · yöntem IFileOperation · 0x00270005; yedek yol da başarısız: SHFileOperationW dönüş kodu 0
+Süre 2972 ms · açılan onay penceresi: 2
+Dosya hâlâ yerinde mi: True
+
+--- Düzeltme: kullanıcı kararı (0x0027xxxx, 0x80270000, ERROR_CANCELLED) artık yedek yolu tetiklemez (GeriDonusumKutusu.cs) ---
+
+--- 2. deneme (düzeltmeden sonra) ---
+Dosya: kilitli_demo.tmp · 5.242.880 B · var: True
+PENCERE AÇILDI: sınıf #32770 · başlık "Dosya Sil"
+   [Text] Bu dosya geri dönüştürülemeyecek kadar büyük
+
+Dosyayı kalıcı olarak silmek istiyor musunuz?
+   [Button] Evet
+   [Button] Hayır
+   [Text] kilitli_demo.tmp
+   [Text] Tür: TMP Dosyası
+Boyut: 5,00 MB
+Değiştirme tarihi: ‎9.‎12.‎2026 ‏‎23:10
+   [TitleBar] Dosya Sil
+   [MenuBar] Sistem Menü Çubuğu
+   [MenuItem] Sistem
+   [Button] Kapat
+   görüntü: kart4_pencere_1.png
+Sonuç: başarılı = False · HRESULT 0x00270005 · yöntem IFileOperation · Dosya Geri Dönüşüm Kutusu'na sığmadı; Windows kalıcı silmeyi sordu ve 'Hayır' dendi → dosya yerinde bırakıldı (0x00270005 (COPYENGINE_S_USER_IGNORED: kullanıcı işlemi reddetti))
+Süre 1179 ms · açılan onay penceresi: 1
+Dosya hâlâ yerinde mi: True

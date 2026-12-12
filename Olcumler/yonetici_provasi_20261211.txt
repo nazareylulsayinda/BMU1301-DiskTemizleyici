@@ -1,0 +1,116 @@
+﻿YÖNETİCİ PROVASI · 11.12.2026 · tek UAC onayıyla (öğrenci "Evet" dedi) çalışan betik
+Sıra: C6 geri yükleme noktası · B3 yönetici olarak (--bukum: demo dosyası kuyruğa eklenir, gösterilir, geri alınır) ·
+C1 Process Monitor kaydı (ayrı dosya: procmon_c1_20261211.txt) · Kart 6 disk dolu (16 MB geçici sanal disk; sonra silindi)
+
+=== 1 Geri yükleme noktası ===  11.12.2026 23:10:09
+Sistem koruması C: için açık.
+Checkpoint-Computer: başarılı.
+Sıklık ayarı eski hâline döndü (önceki değer: yoktu).
+  23  Windows Update                08.12.2026 16:14:32
+  24  BMU1301 sunum öncesi          11.12.2026 23:10:10
+
+=== 2 B3 (--bukum, yönetici) ===  11.12.2026 23:10:21
+Kuyruk önce: 42 dize (21 girdi)
+--bukum çıkış kodu: 0
+Kuyruk sonra: 42 dize · başka yazılımların girdileri birebir aynı: True
+
+=== 3 Process Monitor ===  11.12.2026 23:11:22
+Kayıt başladı; tarama sinyali bekleniyor...
+Sinyal geldi (43 sn). Kayıt durduruluyor.
+CSV'ye dönüştürülüyor...
+iz.csv: 450 MB
+
+=== 4 Disk dolu (16 MB sanal disk) ===  11.12.2026 23:12:38
+
+DiskPart successfully formatted the volume.
+
+DiskPart successfully assigned the drive letter or mount point.
+Sanal disk: D: · boyut 15.659.008 B · boş 5.394.432 B
+Doldurma bitti (62 ek dosya): Exception calling "WriteAllBytes" with "2" argument(s): "Diskte yeterli yer yok.
+"
+Boş alan şimdi: 0 B
+--alan --cikti D:\olcum çıkış kodu: 3
+C:\Users\<ad>\AppData\Local\Temp\DiskTemizleyici_Demo: 40 dosya · mantıksal 96.780.912 B · diskte 27.144.192 B · naif 96.841.728 B · küme israfı 20.475 B · MFT içi 10 · sıkıştırılmış 1 · seyrek 1 · hard link'li 2
+Disk dolu (ERROR_DISK_FULL, Win32 kodu 112). Ölçüm dosyası 'D:\olcum' klasörüne yazılamadı; hiçbir dosyanız etkilenmedi. Biraz yer açıp ya da --cikti ile başka bir klasör verip yeniden deneyin.
+
+DiskPart successfully detached the virtual disk file.
+Sanal disk silindi: True
+
+=== BİTTİ ===  11.12.2026 23:12:52
+
+
+=== --bukum ÇIKTISI (yönetici) ===
+[C3] Yetki: Yönetici · bütünlük düzeyi High (Yüksek) · Tam / yükseltilmiş (TokenElevationTypeFull)
+KilitTutucu başlatılıyor (görünür pencere, 60 sn)...
+[B1] CreateFileW(DELETE, SHARE_ALL) → hata 32: Paylaşım ihlali (32): başka bir process dosyayı FILE_SHARE_DELETE vermeden açık tutuyor
+[B1] IFileOperation ile kutuya taşıma denemesi → 0x80270027 (kabuk kopyalama motoru kodu; Win32 kodu DEĞİL); başarılı = False
+     0x80270027 (kabuk kopyalama motoru kodu; Win32 kodu DEĞİL) → yeniden denetim: Paylaşım ihlali (32): başka bir process dosyayı FILE_SHARE_DELETE vermeden açık tutuyor
+[B2] Restart Manager (RmGetList) hata=0, 1 process:
+     PID 21168 · KilitTutucu · Konsol uygulaması · C:\BMU1301\cikti\Release\KilitTutucu.exe  ← bizim başlattığımız KilitTutucu (eşleşti)
+[B3] MoveFileExW(DELAY_UNTIL_REBOOT) → BAŞARILI
+     Dosya yeniden başlatmada silinmek üzere PendingFileRenameOperations kaydına eklendi.
+[B3] PendingFileRenameOperations(+2): 22 girdi (önce 21); bu aracınki: 1
+     PendingFileRenameOperations#1 Yeniden adlandır             C:\Windows\System32\spool\drivers\x64\3\New\MXDWDRV.DLL → C:\Windows\System32\spool\drivers\x64\3\MXDWDRV.DLL [başka yazılım]
+     PendingFileRenameOperations#2 Yeniden adlandır             C:\Windows\System32\spool\drivers\x64\3\New\PJLMON.DLL → C:\Windows\System32\spool\drivers\x64\3\PJLMON.DLL [başka yazılım]
+     PendingFileRenameOperations#3 Yeniden adlandır             C:\Windows\System32\spool\drivers\x64\3\New\PS5UI.DLL → C:\Windows\System32\spool\drivers\x64\3\PS5UI.DLL [başka yazılım]
+     PendingFileRenameOperations#4 Yeniden adlandır             C:\Windows\System32\spool\drivers\x64\3\New\PSCRIPT5.DLL → C:\Windows\System32\spool\drivers\x64\3\PSCRIPT5.DLL [başka yazılım]
+     PendingFileRenameOperations#5 Yeniden adlandır             C:\Windows\System32\spool\drivers\x64\3\New\UNIDRV.DLL → C:\Windows\System32\spool\drivers\x64\3\UNIDRV.DLL [başka yazılım]
+     PendingFileRenameOperations#6 Yeniden adlandır             C:\Windows\System32\spool\drivers\x64\3\New\UNIDRVUI.DLL → C:\Windows\System32\spool\drivers\x64\3\UNIDRVUI.DLL [başka yazılım]
+     PendingFileRenameOperations#7 Yeniden adlandır             C:\Windows\System32\spool\drivers\x64\3\New\UNIRES.DLL → C:\Windows\System32\spool\drivers\x64\3\UNIRES.DLL [başka yazılım]
+     PendingFileRenameOperations#8 Yeniden adlandır             C:\Windows\System32\spool\drivers\W32X86\3\New\mxdwdrv.dll → C:\Windows\System32\spool\drivers\W32X86\3\mxdwdrv.dll [başka yazılım]
+     PendingFileRenameOperations#9 Yeniden adlandır             C:\Windows\System32\spool\drivers\W32X86\3\New\PrintConfig.dll → C:\Windows\System32\spool\drivers\W32X86\3\PrintConfig.dll [başka yazılım]
+     PendingFileRenameOperations#10 Yeniden adlandır             C:\Windows\System32\spool\drivers\x64\3\New\PrintConfig.dll → C:\Windows\System32\spool\drivers\x64\3\PrintConfig.dll [başka yazılım]
+     PendingFileRenameOperations#11 Sil                          C:\WINDOWS\fonts\OFFSYM.TTF  [başka yazılım]
+     PendingFileRenameOperations#12 Sil                          C:\WINDOWS\fonts\OFFSYMB.TTF  [başka yazılım]
+     PendingFileRenameOperations#13 Sil                          C:\WINDOWS\fonts\OFFSYML.TTF  [başka yazılım]
+     PendingFileRenameOperations#14 Sil                          C:\WINDOWS\fonts\OFFSYMSB.TTF  [başka yazılım]
+     PendingFileRenameOperations#15 Sil                          C:\WINDOWS\fonts\OFFSYMSL.TTF  [başka yazılım]
+     PendingFileRenameOperations#16 Sil                          C:\WINDOWS\fonts\OFFSYMXL.TTF  [başka yazılım]
+     PendingFileRenameOperations#17 Sil                          C:\WINDOWS\fonts\flat_officeFontsPreview.ttf  [başka yazılım]
+     PendingFileRenameOperations#18 Sil                          C:\Windows\System32\spool\V4Dirs\0DB52A01-DBA3-4FB9-A27A-58926FF5AF17\94766af2.BUD  [başka yazılım]
+     PendingFileRenameOperations#19 Sil                          C:\WINDOWS\system32\spool\V4Dirs\0DB52A01-DBA3-4FB9-A27A-58926FF5AF17\94766af2.gpd  [başka yazılım]
+     PendingFileRenameOperations#20 Sil                          C:\WINDOWS\system32\spool\V4Dirs\0DB52A01-DBA3-4FB9-A27A-58926FF5AF17\merged.gpd  [başka yazılım]
+[B3] Gösterim bitti, eklenen girdi geri alındı: Girdi kaldırıldı. Kuyruktaki girdi sayısı 22 → 21; diğer girdilere dokunulmadı.
+[B4] Alan analizi (küme 4096 B):
+     demo_01.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_02.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_03.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_04.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_05.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_06.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_07.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_08.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_09.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_10.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_11.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_12.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_13.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_14.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_15.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_16.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_17.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_18.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_19.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     demo_20.tmp                  Normal               mantıksal    1.048.576  Alloc    1.048.576  diskte    1.048.576  naif    1.048.576  link 1
+     hardlink_ikinci.tmp          Normal               mantıksal      262.144  Alloc      262.144  diskte      262.144  naif      262.144  link 2
+     hardlink_kaynak.tmp          Normal               mantıksal      262.144  Alloc      262.144  diskte      262.144  naif      262.144  link 2
+     kilitli_demo.tmp             Normal               mantıksal    5.242.880  Alloc    5.242.880  diskte    5.242.880  naif    5.242.880  link 1
+     kucuk_01.txt                 MFT içinde           mantıksal           65  Alloc           72  diskte            0  naif        4.096  link 1
+     kucuk_02.txt                 MFT içinde           mantıksal           70  Alloc           72  diskte            0  naif        4.096  link 1
+     kucuk_03.txt                 MFT içinde           mantıksal           75  Alloc           80  diskte            0  naif        4.096  link 1
+     kucuk_04.txt                 MFT içinde           mantıksal           80  Alloc           80  diskte            0  naif        4.096  link 1
+     kucuk_05.txt                 MFT içinde           mantıksal           85  Alloc           88  diskte            0  naif        4.096  link 1
+     kucuk_06.txt                 MFT içinde           mantıksal           90  Alloc           96  diskte            0  naif        4.096  link 1
+     kucuk_07.txt                 MFT içinde           mantıksal           95  Alloc           96  diskte            0  naif        4.096  link 1
+     kucuk_08.txt                 MFT içinde           mantıksal          100  Alloc          104  diskte            0  naif        4.096  link 1
+     kucuk_09.txt                 MFT içinde           mantıksal          105  Alloc          112  diskte            0  naif        4.096  link 1
+     kucuk_10.txt                 MFT içinde           mantıksal          110  Alloc          112  diskte            0  naif        4.096  link 1
+     kume_arti_bir_1.bin          Normal               mantıksal        4.097  Alloc        8.192  diskte        8.192  naif        8.192  link 1
+     kume_arti_bir_2.bin          Normal               mantıksal        4.097  Alloc        8.192  diskte        8.192  naif        8.192  link 1
+     kume_arti_bir_3.bin          Normal               mantıksal        4.097  Alloc        8.192  diskte        8.192  naif        8.192  link 1
+     kume_arti_bir_4.bin          Normal               mantıksal        4.097  Alloc        8.192  diskte        8.192  naif        8.192  link 1
+     kume_arti_bir_5.bin          Normal               mantıksal        4.097  Alloc        8.192  diskte        8.192  naif        8.192  link 1
+     seyrek.tmp                   Seyrek (sparse)      mantıksal   67.108.864  Alloc            0  diskte            0  naif   67.108.864  link 1
+     sikistirilmis_gunluk.log     NTFS sıkıştırılmış   mantıksal    2.912.000  Alloc    1.519.616  diskte    1.519.616  naif    2.912.256  link 1
+     TOPLAM: mantıksal 96.780.912 B · diskte 28.299.264 B · naif tahmin 96.841.728 B · küme israfı 20.475 B · sıkıştırma kazancı 1.392.384 B · seyrek kazancı 67.108.864 B · MFT içi 10 · hard link'li 2
+[B5] Registry temizliği YAPILMAZ: kazanç ölçülemeyecek kadar küçük, risk büyük (bkz. Hakkında sekmesi ve SAVUNMA_NOTLARI.md).

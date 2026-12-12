@@ -84,7 +84,22 @@ Yorum:
   `FIND_FIRST_EX_LARGE_FETCH` ile kernelbase büyük bir tampon doldurur; tampon boşalana kadar
   kernel'e inilmez. Bu yüzden gerçek `NtQueryDirectoryFileEx` sayısı Procmon'da daha azdır.
 
-### 2b. Process Monitor ile doğrulama (ELLE yapılacak — henüz yapılmadı)
+### 2b. Process Monitor ile doğrulama (✅ 11.12.2026 yapıldı — sonuç: `Olcumler/procmon_c1_20261211.txt`)
+
+**Sonuç (özet):** Procmon 4.21 yönetici olarak komut satırından kayda alındı (`/AcceptEula /Quiet /Minimized /BackingFile`).
+Kayıt sırasında standart kullanıcı `--tara --tekrar 1` komutunu **Dosya Gezgini üzerinden** başlattı (iki tarama: ısınma
+turu 74.837, ölçüm turu 74.851 dosya). Hiçbir olay ayıklanmadı. Dosya başına açılış (`CreateFile`, "Read Attributes,
+Synchronize") **149.688 = 74.837 + 74.851** — yol yol sayıldı, her dosya turda tam bir kez açılmış. `QueryStandardInformationFile`
+149.717 ≈ `GetFileInformationByHandleEx` 2 × 74.858. Dizin okumada 239.558 Win32 çağrısına karşılık yalnız 66.027
+`QueryDirectory` IRP'si (LARGE_FETCH tamponu). En sık 10 işlem ve API → ntdll → kernel yolu:
+`Olcumler/procmon_c1_top10_20261211.csv`. Procmon açıkken tarama yavaşlar; süre ölçümleri Procmon kapalıyken alınır.
+
+*Neden Dosya Gezgini?* İlk kayıtta (11.12 23:11) tarama Claude masaüstü uygulamasının (MSIX paketi) içinden başlatılmıştı;
+Windows paketli uygulamaların alt process'lerinde `%LOCALAPPDATA%` yollarını önce paketin `LocalCache` klasörüne
+yönlendirdiği için 66.852 başarısız açılış görülmüştü. İkinci kayıtta bu yönlendirme yok (0 olay); raporda o kullanılır.
+Kayıt dosyaları (PML ≈ 10 GB, CSV 3,6 GB) teslime konmadı, silindi.
+
+**Elle tekrarlamak için:**
 
 1. Process Monitor'ü indirin (Sysinternals, Microsoft) ve **yönetici olarak** açın.
 2. `Ctrl+L` → Filter: **Process Name** `is` `DiskTemizleyici.exe` → **Include** → Add → OK.
@@ -237,7 +252,7 @@ Bulgu: C, B'den ≈ %5 hızlı (kısa adları üretmemek + büyük tampon). .NET
 
 | Ne | Durum |
 |---|---|
-| Process Monitor yakalaması ve ekran görüntüsü (§2b) | **Henüz yapılmadı** — öğrenci elle yapacak |
+| Process Monitor yakalaması (§2b) | ✅ 11.12.2026 — `Olcumler/procmon_c1_20261211.txt` (Stack sekmesi ekran görüntüsü alınmadı; yol tablosu kayıttan çıkarıldı) |
 | Process Explorer karşılaştırması (§3) | **Henüz yapılmadı** — elle |
 | Soğuk önbellek ölçümü | **Yapılmadı** — isteğe bağlı |
 | Yönetici olarak `MoveFileEx` + gerçek yeniden başlatma | **Yapılmadı** — KIRILMA_TESTI §B'deki adımlarla elle; standart kullanıcıda hata 5 ölçüldü |

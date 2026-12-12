@@ -1,0 +1,43 @@
+﻿C1 · SYSTEM CALL İZİ — PROCESS MONITOR (Sysinternals Procmon 4.21, Microsoft imzalı) · 11.12.2026 23:54
+
+Yöntem: Procmon64 yönetici olarak /BackingFile ile kayda alındı. Kayıt sırasında standart kullanıcı (Medium bütünlük)
+`DiskTemizleyici.exe --tara --tekrar 1` komutunu DOSYA GEZGİNİ üzerinden (kısayolla) başlattı: ısınma turu + 1 ölçüm turu =
+gerçek kategorilerin İKİ taraması, her biri ≈ 74.851 dosya. Kayıt CSV'ye çevrildi, "Process Name = DiskTemizleyici.exe"
+ile süzüldü. HİÇBİR olay ayıklanmadı; aşağıdaki sayılar kaydın kendisidir.
+Toplam olay (bütün sistem): 19.934.710 · DiskTemizleyici.exe: 747.341 olay (PID 6684), 23:54:21,2857410 → 23:56:03,8481563
+Bu çalıştırmanın ölçüm turu (Procmon açıkken): 74851 dosya, 54060,26 ms, kernel %93,706. Procmon gözlem yükü taramayı yavaşlatır;
+bu yüzden SÜRE ölçümleri Procmon KAPALIYKEN alınır (raporda Tablo 1).
+
+EN SIK 10 İŞLEM (iki tarama toplamı) ve API → ntdll → kernel yolu
+ #  Procmon işlemi                      Sayı  Win32 API (araç)  →  ntdll  →  kernel
+ 1. IRP_MJ_CLOSE                     173.781  (son başvuru bırakılınca)  →  ntdll!NtClose → Object Manager  →  nesne serbest → NTFS IRP_MJ_CLOSE
+ 2. CreateFile                       171.952  CreateFileW (dosya başına, FILE_READ_ATTRIBUTES) + FindFirstFileExW (klasör açma)  →  ntdll!NtCreateFile / NtOpenFile  →  I/O Manager (IoCheckShareAccess) → NTFS IRP_MJ_CREATE
+ 3. CloseFile                        171.913  CloseHandle / FindClose  →  ntdll!NtClose  →  Object Manager → NTFS IRP_MJ_CLEANUP
+ 4. QueryStandardInformationFile     149.717  GetFileInformationByHandleEx(FileStandardInfo)  →  ntdll!NtQueryInformationFile  →  I/O Manager → NTFS IRP_MJ_QUERY_INFORMATION
+ 5. QueryDirectory                    66.027  FindFirstFileExW / FindNextFileW (FIND_FIRST_EX_LARGE_FETCH)  →  ntdll!NtQueryDirectoryFileEx  →  I/O Manager → NTFS IRP_MJ_DIRECTORY_CONTROL
+ 6. ReadFile                          10.881  — (araç dosya içeriği OKUMAZ)  →  — (kernel kendisi başlatır)  →  NTFS → paging I/O: $Mft ve dizin indeksi okuma, IRP_MJ_READ
+ 7. FileSystemControl                  1.851  (Windows dosya API'sinin iç sorgusu)  →  ntdll!NtFsControlFile  →  I/O Manager → NTFS IRP_MJ_FILE_SYSTEM_CONTROL
+ 8. QueryOpen                            174  GetFileAttributesW / .NET yol denetimi  →  ntdll!NtQueryAttributesFile  →  I/O Manager → NTFS (FastIoQueryOpen)
+ 9. RegOpenKey                           154  RegOpenKeyEx (.NET başlangıcı, ayarlar)  →  ntdll!NtOpenKeyEx  →  Configuration Manager
+10. RegQueryValue                        150  RegQueryValueEx  →  ntdll!NtQueryValueKey  →  Configuration Manager
+
+UYGULAMA İÇİ API SAYACIYLA KARŞILAŞTIRMA (aynı çalıştırma, ölçüm turu × 2 = iki tarama)
+  CreateFileW 74.851 × 2 = 149.702   ↔  Procmon CreateFile "Read Attributes, Synchronize": 149.688
+    → Yol yol sayıldı: 74.837 dosya iki turda da açıldı, 14 dosya yalnız ikinci turda var (iki tur arasında %TEMP% içinde
+      oluştu). Isınma turu 74.837 + ölçüm turu 74.851 = 149.688 → Procmon sayısıyla BİREBİR (dosya başına tam 1 açılış).
+  FindFirstFileExW 10.967 × 2 = 21.934   ↔  Procmon CreateFile "Read Data/List Directory" (klasör açma): 21.980
+  GetFileInformationByHandleEx 74.858 × 2 = 149.716   ↔  QueryStandardInformationFile: 149.717
+  FindFirstFileExW + FindNextFileW = 119.779 × 2 = 239.558 Win32 çağrısı  ↔  yalnız 66.027 QueryDirectory IRP
+    → Win32 çağrısı ≠ system call: LARGE_FETCH ile kernelbase tamponu bir kez doldurur, FindNextFileW çoğu kez kernel'e inmez.
+  CreateFile SUCCESS 171.912  ↔  CloseFile (IRP_MJ_CLEANUP) 171.913
+  Başarısız CreateFile: NAME NOT FOUND 32, PATH NOT FOUND 8
+
+ReadFile ayrıntısı (araç dosya içeriği okumaz; okumayı NTFS meta veri için kendisi yapar):
+    7.733  $Mft (NTFS ana dosya tablosu)
+    3.095  meta veri / dizin indeksi (paging I/O)
+       53  dosya içeriği (.NET DLL, ayar dosyası)
+
+Paket sanallaştırması denetimi: paketin LocalCache yoluna giden olay sayısı = 0.
+  (İlk kayıtta tarama Claude masaüstü uygulamasının içinden başlatılmıştı; Windows paketli uygulamaların alt process'lerinde
+  %LOCALAPPDATA% yollarını önce paketin LocalCache klasörüne yönlendirdiği için 66.852 başarısız açılış görülmüştü.
+  Bu ikinci kayıt o etkiyi dışarıda bırakmak için Dosya Gezgini'nden başlatıldı; raporda bu kayıt kullanılır.)

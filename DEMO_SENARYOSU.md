@@ -22,7 +22,7 @@ Sunum **iki parçalıdır** ve bunun için başlık çubuğunda **[ Demo | Bu bi
 
 | # | Yapılacak | Neden |
 |---|---|---|
-| 1 | **Geri yükleme noktası** oluştur (KIRILMA_TESTI.md §0) | C6 zorunlu; bir şey ters giderse geri dönüş |
+| 1 | **Geri yükleme noktası** — 11.12.2026'da oluşturuldu ("BMU1301 sunum öncesi"); sunum sabahı `Get-ComputerRestorePoint` ile var olduğunu gör | C6 zorunlu; bir şey ters giderse geri dönüş |
 | 2 | `dotnet build DiskTemizleyici.sln -c Release` ve `dotnet test` (36/36) | Son kod derleniyor mu |
 | 3 | Bilgisayarı **prize** tak, bildirimleri kapat (Odak / Rahatsız etme) | Ölçüm ve görüntü kesilmesin |
 | 4 | Ekran ölçeğini %100–125 yap; projektörde yazıların okunduğunu kontrol et. Gerekirse sağ üstteki ay/güneş düğmesiyle açık temaya geç | Projektörde açık tema daha iyi okunur |
@@ -80,7 +80,7 @@ Slaytlardaki konuşmacı notlarının başında süreleri yazar. Notları okumay
 | "Kutudan silince yer açılıyor mu?" | Temizlik → **Bu aracın taşıdığı … dosyayı kutudan KALICI sil ve ölç** → boş alan artar |
 | "Boyut ile kaplanan alan farkı?" | **Alan analizi** → **Demo klasörü**: MFT içi dosyalar 0, seyrek 64 MB → 0, sıkıştırma, hard link 2 |
 | "Kernel süresini nereden ölçüyorsun?" | **Ölçümler** sayfası: kernel/user, bağlam değişimi, en sık API'ler ve kernel yolları |
-| "Kuyruk gerçekten kayıt defteri mi?" | Yeniden başlatma kuyruğu sayfası (15 girdi) ve `reg query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager" /v PendingFileRenameOperations` |
+| "Kuyruk gerçekten kayıt defteri mi?" | Yeniden başlatma kuyruğu sayfası (başka yazılımların girdileri) ve `reg query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager" /v PendingFileRenameOperations` |
 | "C: boş alanı doğru mu?" | Dosya Gezgini → Bu bilgisayar; Genel bakış'taki kartla karşılaştır |
 | "Gerçek bilgisayarda taşı" | *(İsteğe bağlı, kararı sizin)* `Set-Content "$env:TEMP\hoca_testi.txt" "deneme"` → Bu bilgisayar modunda Tara → aramaya `hoca_testi` → yalnız o satırı işaretle → taşı → Geri Dönüşüm Kutusu'ndan **Geri yükle** |
 
@@ -102,4 +102,4 @@ Slaytlardaki konuşmacı notlarının başında süreleri yazar. Notları okumay
 .\cikti\Release\DiskTemizleyici.exe --bukum | Out-Host
 ```
 
-B1 (hata 32), B2 (PID eşleşti), B3 (hata 5 + 15 girdi), B4 tablosu ve B5 notu tek ekranda çıkar.
+B1 (hata 32), B2 (PID eşleşti), B3 (hata 5 + kuyruktaki girdiler), B4 tablosu ve B5 notu tek ekranda çıkar.
