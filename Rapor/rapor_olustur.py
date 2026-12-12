@@ -251,7 +251,8 @@ yeni_p(o, 'Windows\'ta geçici dosyalar, tarayıcı önbellekleri ve günlükler
 yeni_p(o, '**Amaç**, işletim sisteminin bu davranışlarını gizlemeyen, ölçen ve gerekçesiyle gösteren güvenli bir araçtır: yalnız beyaz '
           'listedeki klasörlere dokunur, önce önizleme gösterir, onay alır ve geri alınabilir biçimde kutuya taşır; kilitli dosyada '
           'Windows\'un gerçek hata kodunu ve dosyayı tutan process\'i gösterir; kazanılan alanı, taranan dosya sayısını, süreyi, '
-          'kernel/user CPU süresini, bağlam değişimini ve system call sayısını ölçer.')
+          'kernel/user CPU süresini, bağlam değişimini ve system call sayısını ölçer. Proje, katalogda belirtilen H1, H12 ve H14 '
+          'haftalarının İS kavramlarına dayanır: dosya sistemi, inode ve handle, silme semantiği ve koruma.')
 yeni_p(o, '**Kapsam dışı (bilerek):** kayıt defteri temizliği (B5, Bölüm 3.3), process sonlandırma, servis, zamanlanmış görev, '
           'otomatik başlatma ve gizli kip. Program yalnız kullanıcı açınca çalışır ve her işlemi düz metin günlüğe yazar (C5).')
 yeni_p(o, '**Başarı ölçütleri:** (1) kilitli dosyada hata kodu 32 ve tutan process\'in PID\'i, dosyayı kilitleyen demo programının '
