@@ -148,7 +148,7 @@ uygulama içi sayaç ile Procmon sayıları birebir tutmaz; raporda ikisi yan ya
 Bulgu: Tarama süresinin **%90'ından fazlası kernel'de** geçiyor; program asıl işini dosya
 sistemine (NTFS) yaptırıyor. Önbellek sıcak (ısınma turu) olduğu için disk beklemesi çok az.
 
-**Process Explorer ile karşılaştırma (ELLE):** Process Explorer → DiskTemizleyici.exe →
+**Process Explorer ile karşılaştırma (isteğe bağlı çapraz kontrol; katalog C2 için GetProcessTimes yeterli):** Process Explorer → DiskTemizleyici.exe →
 Properties → **Performance** sekmesi: "Kernel Time", "User Time", "Context Switches";
 **Threads** sekmesi: thread başına "Context Switch Delta". Tara öncesi/sonrası değerleri yazın.
 
@@ -248,12 +248,13 @@ Bulgu: C, B'den ≈ %5 hızlı (kısa adları üretmemek + büyük tampon). .NET
 
 ---
 
-## 7. Dürüstlük notları — yapılmayanlar / elle yapılacaklar
+## 7. Dürüstlük notları — yapılanlar ve bilerek yapılmayanlar
 
 | Ne | Durum |
 |---|---|
 | Process Monitor yakalaması (§2b) | ✅ 11.12.2026 — `Olcumler/procmon_c1_20261211.txt` (Stack sekmesi ekran görüntüsü alınmadı; yol tablosu kayıttan çıkarıldı) |
-| Process Explorer karşılaştırması (§3) | **Henüz yapılmadı** — elle |
-| Soğuk önbellek ölçümü | **Yapılmadı** — isteğe bağlı |
-| Yönetici olarak `MoveFileEx` + gerçek yeniden başlatma | **Yapılmadı** — KIRILMA_TESTI §B'deki adımlarla elle; standart kullanıcıda hata 5 ölçüldü |
+| Process Explorer karşılaştırması (§3) | **Gerekmedi** — katalog C2'de "GetProcessTimes **ya da** Process Explorer" diyor; ölçüm GetProcessTimes ile programın içinden alındı (Tablo 1). §3'teki adım isteğe bağlı çapraz kontroldür |
+| Soğuk önbellek ölçümü | **Bilerek yapılmadı** — katalog istemiyor; raporda "önbellek sıcak" diye açıkça yazılı |
+| Yönetici olarak `MoveFileEx` | ✅ 11.12.2026 — kuyruk 21 → 22 → 21, aracın girdisi eklendi ve geri alındı (`Olcumler/yonetici_provasi_20261211.txt`); standart kullanıcıda hata 5 |
+| Gerçek yeniden başlatma | **Bilerek yapılmadı** — katalog "kuyruğa bırak ve göster" istiyor; girdi hemen geri alındı |
 | Bütün sayılar | Bu bilgisayarda, programın kendisiyle ölçüldü; uydurma değer yok |

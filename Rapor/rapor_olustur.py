@@ -373,11 +373,16 @@ sil(38, 39)
 
 # ============================================================ 4. TEST VE SONUÇLAR
 o = el[41]
+_dg = re.search(r'TOPLAM: araç ([\d.]+) dosya · Windows ([\d.]+) dosya · fark (\S+) \((%[\d,]+)\)',
+                open(os.path.join(OLC, 'dogrulama_bu_bilgisayar_20261209.txt'), encoding='utf-8').read())
+DG_ARAC, DG_WIN, DG_FARK = _dg.group(1), _dg.group(2), f'fark {_dg.group(3).replace("-", "−")}, {_dg.group(4)}'
 baslik2(o, '4.1 Ölçüm yöntemi ve sonuçlar')
 yeni_p(o, f'Her ölçüm bir ısınma turu (istatistiğe katılmaz) ve ardından {N_TARA} tekrarla, Release derlemesiyle, bilgisayar prizdeyken '
           'alındı; sonuç ortalama ± örneklem standart sapmasıdır (n − 1). Taşıma ölçümü yalnızca programın kendi ürettiği demo '
           'dosyalarıyla yapıldı (her turda yeniden üretilen 20 × 1 MB). Ham veriler teslim paketindeki Olcumler klasöründedir; '
-          'ölçümler komut satırından yeniden alınabilir (Ek). Önbellek sıcaktır (ısınma turu); soğuk önbellek ölçülmedi.')
+          'ölçümler komut satırından yeniden alınabilir (Ek). Önbellek sıcaktır (ısınma turu); soğuk önbellek ölçülmedi. '
+          f'Taramanın doğruluğu Windows\'un robocopy aracıyla (/L, yalnız listeler) denetlendi: aynı klasörlerde araç {DG_ARAC}, '
+          f'Windows {DG_WIN} dosya saydı ({DG_FARK}; %TEMP% iki sayım arasında değişir; Olcumler/dogrulama_bu_bilgisayar_20261209.txt).')
 # Tablo 1 başlığı şablonda zaten var (el[43]); onu güncelleyip tabloyu doldur.
 metni_degistir(P(43), '[Ölçüm sonuçları]', 'Ölçüm sonuçları (bu bilgisayar, 08.12.2026)')
 t1 = Table(el[44], d)
