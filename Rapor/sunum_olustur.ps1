@@ -194,8 +194,24 @@ foreach ($t in $stat) {
 }
 Kutu $s 492 100 420 350 $PANEL | Out-Null
 Yazi $s 510 114 384 20 "Bir çağrı kernel'e nasıl iner?" 17 $KOYU $false 1 $BASLIK_FONT | Out-Null
-Resim $s "$G\sekil_mimari.png" 510 146 384 $false | Out-Null
-Yazi $s 510 400 384 44 "Win32 → ntdll → syscall → I/O Manager → NTFS. Dizin okumayı ve dosya bilgisini asıl kernel yapar." 13 $GRI | Out-Null
+# Sınıfta arkadan okunsun diye ayrıntılı mimari şekli (raporda Şekil 1) yerine büyük yazılı, 4 kutulu basit akış
+function AkisKutusu($s, $y, $metin, $zemin, $yaziRenk) {
+  $k = Kutu $s 510 $y 384 36 $zemin 0.18
+  $tf = $k.TextFrame; $tf.MarginLeft = 8; $tf.MarginRight = 8; $tf.MarginTop = 0; $tf.MarginBottom = 0; $tf.WordWrap = -1
+  $r = $tf.TextRange; $r.Text = $metin; $r.Font.Name = $BASLIK_FONT; $r.Font.Size = 16; $r.Font.Color.RGB = $yaziRenk; $r.ParagraphFormat.Alignment = 2
+}
+$MOR = Renk "E4DCF3"; $MOR_YAZI = Renk "3F2D74"
+Yazi $s 510 146 384 14 "USER MODU" 11 $MAVI $true 1 $BASLIK_FONT | Out-Null
+AkisKutusu $s 162 "Disk Temizleyici (programım)" $MAVI_ACIK $LACI
+Ok $s 702 198 702 212 $GRI
+AkisKutusu $s 212 "Windows kütüphaneleri · ntdll" $MAVI_ACIK $LACI
+$cz = $s.Shapes.AddLine(500, 262, 904, 262); $cz.Line.ForeColor.RGB = $KIRMIZI; $cz.Line.Weight = 1.75; $cz.Line.DashStyle = 4
+Yazi $s 650 266 244 16 "sistem çağrısı (syscall) ↓" 12.5 $KIRMIZI $true 3 | Out-Null
+Yazi $s 510 270 200 14 "KERNEL MODU" 11 $MOR_YAZI $true 1 $BASLIK_FONT | Out-Null
+AkisKutusu $s 288 "I/O Manager (G/Ç yöneticisi)" $MOR $MOR_YAZI
+Ok $s 702 324 702 338 $GRI
+AkisKutusu $s 338 "NTFS sürücüsü → disk" $MOR $MOR_YAZI
+Yazi $s 510 392 384 44 "Dizin okumayı ve dosya bilgisini asıl kernel yapar." 14 $KOYU | Out-Null
 Kutu $s 48 462 864 32 $MAVI_ACIK | Out-Null
 Yazi $s 66 469 830 20 "Araçlar: GetProcessTimes · NtQuerySystemInformation · Win32 sayacı · Process Monitor (11.12): dosya açılışları sayaçla birebir" 12.5 $LACI | Out-Null
 Alt $s 5
