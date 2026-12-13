@@ -6,7 +6,7 @@
 //                     ve asıl içerik (Govde).
 //    NotKarti       → solunda renkli şerit olan açıklama kutusu (kendi yüksekliğini hesaplar).
 //    BaslikCubugu   → kendi başlık çubuğumuz: "Disk Temizleyici › Sayfa" ve pencere düğmeleri.
-//                     Fare olaylarını almaz (HTTRANSPARENT) → sürükleme Windows'ta kalır.
+//                     Boş yerine basılınca pencere sürüklenir (WM_NCLBUTTONDOWN + HTCAPTION).
 //    PencereDugmesi → küçült / büyüt / kapat.
 //    MenuBasligi    → sol menünün en üstündeki logo ve ad (o da sürüklenebilir alan).
 //    SistemKarti    → sol menünün altındaki kart: yetki, C: doluluk, Geri Dönüşüm Kutusu.
@@ -162,13 +162,33 @@ public class BaslikCubugu : Panel
         Ciz.Yazi(g, _konum, Tema.KucukKalin, Tema.MetinSoluk, new Rectangle(x, 0, Width / 2, Height));
     }
 
-    // Çubuğun boş yerleri "saydam": fare mesajı alttaki forma gider, form da "burası başlık
-    // çubuğu" (HTCAPTION) der. Böylece sürükleme, çift tıklayınca büyütme, Aero Snap ve
-    // sağ tık sistem menüsü Windows tarafından olduğu gibi çalışır.
-    protected override void WndProc(ref Message m)
+    // Çubuğun boş yerine basılınca pencere sürüklenir, çift tıklanınca büyür / küçülür.
+    // (Önceki sürüm burada HTTRANSPARENT dönüyordu; ama mesaj aradaki panelde kalıyor, forma hiç
+    // ulaşmıyordu → pencere sürüklenmiyordu. Düzeltme: 13.12.2026.)
+    protected override void OnMouseDown(MouseEventArgs e)
     {
-        if (m.Msg == PencereApi.WM_NCHITTEST) { m.Result = (IntPtr)PencereApi.HTTRANSPARENT; return; }
-        base.WndProc(ref m);
+        base.OnMouseDown(e);
+        BaslikDavranisi.FareBasti(this, e);
+    }
+}
+
+/// <summary>Başlık çubuğu gibi davranan kontroller (üst çubuk, sol üstteki logo) için ortak fare davranışı.</summary>
+internal static class BaslikDavranisi
+{
+    public static void FareBasti(Control c, MouseEventArgs e)
+    {
+        if (e.Button != MouseButtons.Left || c.FindForm() is not Form f) return;
+        if (e.Clicks >= 2)
+        {
+            f.WindowState = f.WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized;
+            return;
+        }
+        var ekran = c.PointToScreen(e.Location);
+        var formda = f.PointToClient(ekran);
+        int alan = PencereApi.HTCAPTION;
+        if (f.WindowState != FormWindowState.Maximized && formda.Y < Tema.O(6))   // üst kenar: boyutlandırma
+            alan = formda.X < Tema.O(12) ? PencereApi.HTTOPLEFT : formda.X > f.ClientSize.Width - Tema.O(12) ? PencereApi.HTTOPRIGHT : PencereApi.HTTOP;
+        PencereApi.PencereyiSurukle(f.Handle, ekran, alan);
     }
 }
 
@@ -248,10 +268,10 @@ public class MenuBasligi : CizilenKontrol
         Ciz.Yazi(g, "BMU1301 · No 064", Tema.Kucuk, Tema.MenuSoluk, new Rectangle(x, karo.Y + Tema.O(21), Width - x, Tema.O(18)));
     }
 
-    protected override void WndProc(ref Message m)
+    protected override void OnMouseDown(MouseEventArgs e)
     {
-        if (m.Msg == PencereApi.WM_NCHITTEST) { m.Result = (IntPtr)PencereApi.HTTRANSPARENT; return; }
-        base.WndProc(ref m);
+        base.OnMouseDown(e);
+        BaslikDavranisi.FareBasti(this, e);   // logoya basılınca da pencere sürüklenir
     }
 }
 

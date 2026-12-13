@@ -7,8 +7,9 @@
 //     çift tıklayınca büyütme hepsi Windows'un kendisinden gelir. Bunun için iki mesajı
 //     yakalarız:
 //       WM_NCCALCSIZE  → "istemci alanın neresi?" sorusuna başlık çubuğu YOKMUŞ gibi cevap
-//       WM_NCHITTEST   → "fare şu an neyin üstünde?" sorusuna bizim çubuğumuz için HTCAPTION
-//                        ("başlık çubuğu") cevabını veririz → sürükleme Windows'ta kalır.
+//       WM_NCHITTEST   → "fare şu an neyin üstünde?" sorusuna üst kenar için HTTOP (boyutlandırma)
+//       WM_NCLBUTTONDOWN (HTCAPTION) → kendi çubuğumuza basılınca pencereye "başlık çubuğuna
+//                        basıldı" deriz; sürükleme ve Snap Windows'un kendi taşıma döngüsünde kalır.
 //  2) Görev çubuğu ilerlemesi (ITaskbarList3): Tarama/taşıma sürerken görev çubuğundaki
 //     simgenin altında yeşil çubuk dolar. Windows 7'den beri gelen bir COM arayüzüdür.
 //  3) DWM: Windows 11'de pencere köşelerinin yuvarlak olmasını açıkça isteriz.
@@ -28,6 +29,21 @@ public static class PencereApi
     public const int HTCLIENT = 1;
     public const int HTCAPTION = 2;
     public const int HTTOP = 12, HTTOPLEFT = 13, HTTOPRIGHT = 14;
+    public const int WM_NCLBUTTONDOWN = 0x00A1;
+
+    [DllImport("user32.dll")] private static extern bool ReleaseCapture();
+    [DllImport("user32.dll")] private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+    /// <summary>
+    /// Kendi çizdiğimiz başlık çubuğuna basılınca çağrılır: fare yakalamasını bırakıp pencereye
+    /// "başlık çubuğuna (ya da üst kenara) basıldı" mesajını yollar. Böylece taşıma, ekran kenarına
+    /// yapıştırma (Snap) ve üst kenardan boyutlandırma Windows'un kendi döngüsünde yürür.
+    /// </summary>
+    public static void PencereyiSurukle(IntPtr formHandle, Point ekranNoktasi, int alan = HTCAPTION)
+    {
+        ReleaseCapture();
+        SendMessage(formHandle, WM_NCLBUTTONDOWN, (IntPtr)alan, (IntPtr)((ekranNoktasi.Y << 16) | (ekranNoktasi.X & 0xFFFF)));
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     public struct RECT { public int Left, Top, Right, Bottom; }

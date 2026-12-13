@@ -54,6 +54,13 @@ public sealed class InceKaydirma : Panel
         // Liste ve zengin metinde Windows çubuğu hep vardır (sağa taşırılıp gizlenir). Panelde ise
         // çubuk yalnız gerektiğinde çıkar; yoksa içerik kaba tam oturur (satırların sağı kırpılmasın).
         _paneldeCubukVar = Icerik is ScrollableControl sc && sc.VerticalScroll.Visible;
+        // İnce çubuk içeriğin sağ kenarının üstünde durur: panelde çubuk varken satırlar ona yer
+        // bıraksın (yoksa kategori satırlarının sağındaki anahtarlar çubuğun altında kalıyordu).
+        if (Icerik is Panel pnl)
+        {
+            int sag = _paneldeCubukVar ? Tema.O(12) : 0;
+            if (pnl.Padding.Right != sag) pnl.Padding = new Padding(pnl.Padding.Left, pnl.Padding.Top, sag, pnl.Padding.Bottom);
+        }
         int ek = Icerik is ListView or TextBoxBase || _paneldeCubukVar ? SystemInformation.VerticalScrollBarWidth : 0;
         Icerik.Bounds = new Rectangle(0, 0, ClientSize.Width + ek,
                                       ClientSize.Height + (Icerik is ListView ? SystemInformation.HorizontalScrollBarHeight : 0));

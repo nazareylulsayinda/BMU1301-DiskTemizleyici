@@ -169,6 +169,8 @@ public sealed partial class AnaForm : Form
         var eski = Tema.P;
         Tema.Karanlik = !Tema.Karanlik;
         TemaGecisi.Uygula(this, eski, Tema.P);
+        foreach (var f in Application.OpenForms.Cast<Form>().Where(f => f != this && f is not GecisPerdesi).ToList())
+            TemaGecisi.Uygula(f, eski, Tema.P);   // açık bildirim ve pencereler de yeni temaya geçsin
         HakkindaMetniniYaz();
         GorunumApi.PencereTemasi(Handle, Tema.Karanlik, Tema.Karanlik ? Tema.MenuCizgi : Tema.Cizgi);
         _temaIpucu.SetToolTip(_temaDugmesi, Tema.Karanlik ? "Açık temaya geç" : "Karanlık temaya geç");
@@ -273,7 +275,7 @@ public sealed partial class AnaForm : Form
                 m.Result = (IntPtr)(nokta.X < Tema.O(12) ? PencereApi.HTTOPLEFT : nokta.X > ClientSize.Width - Tema.O(12) ? PencereApi.HTTOPRIGHT : PencereApi.HTTOP);
                 return;
             }
-            // Buraya yalnız "saydam" alanlardan (başlık çubuğu, menü başlığı) gelinir → sürükle
+            // Formun kendi yüzeyi görünen yerlerde üst şerit de başlık çubuğu sayılır → sürükle
             if (nokta.Y < Tema.O(92)) m.Result = (IntPtr)PencereApi.HTCAPTION;
             return;
         }
